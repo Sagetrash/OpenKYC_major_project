@@ -28,7 +28,7 @@ class Settings(BaseModel):
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
 
     # --- Biometric thresholds (raw cosine similarity) ---
-    FACE_REC_THRESHOLD: float = float(os.getenv("FACE_REC_THRESHOLD", "0.2"))
+    FACE_REC_THRESHOLD: float = float(os.getenv("FACE_REC_THRESHOLD", "0.3"))
     VOICE_REC_THRESHOLD: float = float(os.getenv("VOICE_REC_THRESHOLD", "0.65"))
 
     # --- Decision policy ---

@@ -23,10 +23,10 @@ def good(**kw):
 def test_face_knots():
     assert ds.normalize_face(0.0) == 0
     assert ds.normalize_face(-0.3) == 0
-    assert ds.normalize_face(0.2) == pytest.approx(60)
+    assert ds.normalize_face(0.3) == pytest.approx(60)
     assert ds.normalize_face(0.45) == pytest.approx(100)
     assert ds.normalize_face(0.9) == 100
-    assert ds.normalize_face(0.1) == pytest.approx(30)
+    assert ds.normalize_face(0.15) == pytest.approx(30)
 
 
 def test_voice_knots():
