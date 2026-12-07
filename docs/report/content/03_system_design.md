@@ -56,19 +56,18 @@ Figure 3.6 shows the system as a single process, **OpenKYC Verification System**
 
 ### 3.3.2 Level 1
 
-Figure 3.7 decomposes the system into seven processes and two data stores.
+Figure 3.7 decomposes the system into six processes and two data stores.
 
 ![Figure 3.7: Data flow diagram, Level 1](figures/fig_dfd1.png)
 
 | Process | Inputs | Outputs | Data stores touched |
 |---|---|---|---|
-| 1.0 Manage session | Start request, finalise request | Session identifier, final decision | D1 Sessions, D2 Audit |
-| 2.0 Read document | ID image | Fields, portrait, document confidence | D1 (scores), D1 transient identity |
-| 3.0 Verify face | ID image, selfie | Face similarity and match flag | D1 |
-| 4.0 Verify voice | Enrolment clip, verification clip | Voice similarity, enrolment embedding | D1 (score), D1 transient embedding |
-| 5.0 Conduct call | Spoken answers, typed answers | Per-answer correctness, call score | D1 transient call state, D1 call summary |
-| 6.0 Decide | Session scores and flags | Trust score, decision, reasons, breakdown | D1, D2 |
-| 7.0 Administer | Admin key, filters | Statistics, session list, session detail | D1, D2 (read only) |
+| 1.0 Document processing | ID image | Fields, portrait, document confidence | D1 (scores), D1 transient identity, D2 |
+| 2.0 Face verification | ID portrait, selfie | Face similarity and match flag | D1, D2 |
+| 3.0 Voice verification | Enrolment clip, verification clip | Voice similarity, enrolment embedding | D1 (score), D1 transient embedding, D2 |
+| 4.0 AI call | Spoken answers, typed answers | Per-answer correctness, call score | D1 transient call state, D1 call summary, D2 |
+| 5.0 Decision engine | Session scores and flags | Trust score, decision, reasons, breakdown | D1, D2 |
+| 6.0 Administration | Admin key, filters | Statistics, session list, session detail | D1, D2 (read only) |
 
 Data store D1 is the `verification_sessions` table, including its transient columns; D2 is `audit_events`. The raw images and audio flow only between the browser and processes 2.0 to 5.0 and are not written to either store.
 

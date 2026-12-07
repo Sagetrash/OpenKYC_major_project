@@ -493,6 +493,75 @@ def fig_er():
     s.h = b1 + 24
     s.save("fig_er.svg", "ER diagram")
 
+# ---------------------------------------------------------------- 9 decision flow
+def fig_decision_flow():
+    s = Svg(940, 740)
+    s.text(470, 28, "Decision Engine: Normalisation, Weighted Fusion, Bands, and Hard Rules", 15.5, bold=True)
+
+    # 1. Input signals & normalisation (5 columns)
+    s.rect(20, 46, 900, 152, fill=GREY, stroke=INK, r=6)
+    s.text(470, 66, "Step 1: Per-vector normalisation to 0–100 scale", 14, bold=True)
+    vecs = [
+        ("Document (w = 0.20)", ["100(0.6 c + 0.4 f/5)", "− 15 if no portrait", "clamped to [0, 100]"]),
+        ("Face (w = 0.30)", ["Piecewise linear:", "(0.0, 0) -> (0.20, 60)", "-> (0.45, 100)"]),
+        ("Voice (w = 0.20)", ["Piecewise linear:", "(0.30, 0) -> (0.65, 60)", "-> (0.85, 100)"]),
+        ("AI Call (w = 0.20)", ["0.7 q + 0.3 g_voice(v̄)", "(or q if no call audio)", "clamped to [0, 100]"]),
+        ("Liveness (w = 0.10)", ["Direct score [0, 100]", "Optional unless", "LIVENESS_REQUIRED"]),
+    ]
+    bw = 166
+    gap = 11
+    x0 = 33
+    for i, (title, lines) in enumerate(vecs):
+        bx = x0 + i * (bw + gap)
+        s.box(bx, 80, bw, 104, [title] + lines, size=12, bold_first=True, fill="white", stroke=INK)
+
+    # Arrow down to Fusion
+    s.line([(470, 198), (470, 228)])
+
+    # 2. Weighted fusion
+    s.box(170, 228, 600, 76, [
+        "Step 2: Weighted fusion over completed steps P",
+        "Drop missing steps; renormalise w̃_k = w_k / Σ_{j∈P} w_j",
+        "S = round(Σ_{k∈P} w̃_k · s_k, 2)   (if P = ∅: Rejected, S = 0)"
+    ], size=13, bold_first=True, fill="white", stroke=ACC, sw=2)
+
+    s.line([(470, 304), (470, 334)])
+
+    # 3. Score bands
+    s.rect(90, 334, 760, 88, fill=GREY, stroke=INK, r=6)
+    s.text(470, 354, "Step 3: Score band assignment", 14, bold=True)
+    s.box(112, 366, 220, 44, ["Approved", "S >= 75.0"], size=12.5, bold_first=True, fill="white", stroke=INK)
+    s.box(360, 366, 220, 44, ["Manual Review", "50.0 <= S < 75.0"], size=12.5, bold_first=True, fill="white", stroke=INK)
+    s.box(608, 366, 220, 44, ["Rejected", "S < 50.0"], size=12.5, bold_first=True, fill="white", stroke=INK)
+
+    s.line([(470, 422), (470, 452)])
+
+    # 4. Hard rules (stricter only)
+    s.rect(40, 452, 860, 174, fill="white", stroke=INK, dash="5 3", sw=1.6, r=6)
+    s.text(470, 474, "Step 4: Hard rules (can only make outcome stricter)", 14, bold=True)
+    s.box(65, 492, 390, 118, [
+        "Immediate Reject overrides",
+        "• Document expired (document_expired = True)",
+        "• Face non-match (face_match = False)",
+        "• Liveness failed (liveness_passed = False)"
+    ], size=12.5, bold_first=True, fill=GREY, stroke=INK)
+    s.box(485, 492, 390, 118, [
+        "Cap at Manual Review overrides",
+        "• Missing required step (doc, face, voice, call;",
+        "  + liveness if LIVENESS_REQUIRED = true)",
+        "• Voice non-match or AI call score < 50"
+    ], size=12.5, bold_first=True, fill=GREY, stroke=INK)
+
+    s.line([(470, 626), (470, 656)])
+
+    # 5. Output
+    s.box(170, 656, 600, 64, [
+        "Step 5: Persist & wipe transient PII",
+        "Return (final_score, decision, reasons, breakdown); set transient_* to NULL"
+    ], size=13, bold_first=True, fill="white", stroke=ACC, sw=2)
+
+    s.save("fig_decision_flow.svg", "Decision engine flow")
+
 if __name__ == "__main__":
-    for f in [fig_architecture, fig_usecase, fig_activity, fig_sequence_document, fig_sequence_call, fig_dfd0, fig_dfd1, fig_er]:
+    for f in [fig_architecture, fig_usecase, fig_activity, fig_sequence_document, fig_sequence_call, fig_dfd0, fig_dfd1, fig_er, fig_decision_flow]:
         print(f.__name__); f()
