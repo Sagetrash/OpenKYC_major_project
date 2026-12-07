@@ -45,14 +45,12 @@ export const startCall = (sessionId: string) =>
 export function submitAnswer(
   sessionId: string,
   questionId: string,
-  transcript: string,
   audio: Blob | null,
   typedAnswer = '',
 ): Promise<CallAnswerResponse> {
   const fd = new FormData();
   fd.append('session_id', sessionId);
   fd.append('question_id', questionId);
-  fd.append('transcript', transcript); // browser live caption, fallback only
   fd.append('typed_answer', typedAnswer);
   if (audio) fd.append('audio', audio, 'answer.wav');
   return apiFetch<CallAnswerResponse>('/api/v1/call/answer', { method: 'POST', body: fd });

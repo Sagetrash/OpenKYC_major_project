@@ -13,13 +13,7 @@ import {
   type CallCompleteResponse,
   type CallStartResponse,
 } from '../lib/callApi';
-import {
-  cancelSpeech,
-  getSpeechRecognitionCtor,
-  readTranscript,
-  speak,
-  type SpeechRecognitionLike,
-} from '../lib/speech';
+import { cancelSpeech, speak } from '../lib/speech';
 
 interface CallStepProps {
   sessionId: string | null;
@@ -38,7 +32,6 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
   const [call, setCall] = useState<CallStartResponse | null>(null);
   const [index, setIndex] = useState(0);
   const [callState, setCallState] = useState<CallState>('speaking');
-  const [transcript, setTranscript] = useState('');
   const [typed, setTyped] = useState('');
   const [results, setResults] = useState<Record<string, CallAnswerResponse>>({});
   const [summary, setSummary] = useState<CallCompleteResponse | null>(null);
@@ -51,9 +44,7 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const recogRef = useRef<SpeechRecognitionLike | null>(null);
   const timerRef = useRef<number>(0);
-  const transcriptRef = useRef('');
   const typedRef = useRef('');
   const finishingRef = useRef(false);
   const runIdRef = useRef(0);
@@ -64,18 +55,6 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
     vadRef.current?.stop();
     vadRef.current = null;
     setLevel(0);
-    const rec = recogRef.current;
-    recogRef.current = null;
-    if (rec) {
-      rec.onresult = null;
-      rec.onend = null;
-      rec.onerror = null;
-      try {
-        rec.abort();
-      } catch {
-        /* already stopped */
-      }
-    }
   }, []);
 
   const releaseMic = useCallback(() => {
@@ -136,17 +115,14 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
             wav = null;
           }
         }
-        // Whisper on the server transcribes `wav` (primary); the browser caption is only a fallback.
-        const caption = skipped ? '' : transcriptRef.current.trim();
+        // Whisper on the server transcribes `wav`.
         const typedText = skipped ? '' : typedRef.current.trim();
-        const res = await submitAnswer(sessionId, q.id, caption, skipped ? null : wav, typedText);
+        const res = await submitAnswer(sessionId, q.id, skipped ? null : wav, typedText);
         if (!mountedRef.current || myRun !== runIdRef.current) return;
         setResults((prev) => ({ ...prev, [q.id]: res }));
         setLastHeard(skipped ? null : res.heard);
         setTyping(false);
-        setTranscript('');
         setTyped('');
-        transcriptRef.current = '';
         typedRef.current = '';
         finishingRef.current = false;
         setIndex((i) => i + 1);
@@ -166,7 +142,6 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
       const stream = streamRef.current;
       if (!stream) return;
       chunksRef.current = [];
-      transcriptRef.current = '';
       typedRef.current = '';
       finishingRef.current = false;
       try {
@@ -178,31 +153,6 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
         rec.start();
       } catch {
         recorderRef.current = null;
-      }
-      const Ctor = getSpeechRecognitionCtor();
-      if (Ctor) {
-        const recog = new Ctor();
-        recog.lang = 'en-IN';
-        recog.continuous = false;
-        recog.interimResults = true;
-        // Live caption only (works in Google Chrome). Grading uses the server-side Whisper
-        // transcript, so a failing/unsupported browser recogniser is simply ignored.
-        recog.continuous = true;
-        recog.onresult = (e) => {
-          const { text } = readTranscript(e);
-          transcriptRef.current = text;
-          setTranscript(text);
-        };
-        recog.onerror = () => {
-          if (recogRef.current === recog) recogRef.current = null;
-        };
-        recog.onend = null;
-        recogRef.current = recog;
-        try {
-          recog.start();
-        } catch {
-          recogRef.current = null;
-        }
       }
       try {
         vadRef.current = createSilenceDetector(stream, {
@@ -409,8 +359,7 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
       {q && <p className="text-xl font-medium text-white text-center mb-4">{q.text}</p>}
 
       <div className="w-full min-h-[64px] p-4 mb-3 bg-slate-900/60 border border-slate-700 rounded-2xl text-slate-300 text-center italic">
-        {transcript ||
-          (callState === 'listening' ? 'Speak your answer…' : callState === 'submitting' ? 'Transcribing…' : '')}
+        {callState === 'listening' ? 'Speak your answer…' : callState === 'submitting' ? 'Transcribing…' : ''}
         {callState === 'listening' && (
           <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden" aria-label="Microphone level">
             <div
