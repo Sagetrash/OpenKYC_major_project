@@ -3,6 +3,7 @@ import logging
 from typing import Any
 
 import numpy as np
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
@@ -19,6 +20,7 @@ from backend.models.call import (
 )
 from backend.services.call_service import build_call, grade_answer
 from backend.services.session_service import get_open_session, log_event
+from backend.services.stt_service import transcribe_wav_bytes
 from backend.services.voice_service import similarity_to_embedding
 
 logger = logging.getLogger(__name__)
@@ -49,7 +51,8 @@ def start_call(req: CallStartRequest, db: Session = Depends(get_db)) -> CallStar
 async def answer_question(
     session_id: str = Form(...),
     question_id: str = Form(...),
-    transcript: str = Form(""),
+    transcript: str = Form(""),  # browser live caption (fallback only)
+    typed_answer: str = Form(""),  # explicit typed answer (takes priority)
     audio: UploadFile | None = File(None),
     db: Session = Depends(get_db),
 ) -> CallAnswerResponse:
@@ -61,12 +64,22 @@ async def answer_question(
     if q is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown question")
 
-    correct = grade_answer(q["kind"], q["text"], q["expected"], transcript)
+    data = await audio.read() if audio is not None else b""
+
+    # Transcript priority: typed answer > server Whisper transcript of the recording (primary)
+    # > browser live caption (only when Whisper is disabled or produced nothing).
+    heard, source = typed_answer.strip(), "typed"
+    if not heard and data:
+        heard, source = (await run_in_threadpool(transcribe_wav_bytes, data) or "").strip(), "server"
+    if not heard:
+        heard, source = transcript.strip(), "browser"
+    if not heard:
+        source = None
+    correct = bool(heard) and grade_answer(q["kind"], q["text"], q["expected"], heard)
 
     similarity: float | None = None
-    if audio is not None and session.transient_voice_embedding:
+    if data and session.transient_voice_embedding:
         try:
-            data = await audio.read()
             if data:
                 sim, err = similarity_to_embedding(data, np.asarray(session.transient_voice_embedding))
                 if sim is not None:
@@ -87,6 +100,7 @@ async def answer_question(
     return CallAnswerResponse(
         question_id=question_id, correct=correct, voice_similarity=similarity,
         voice_match=voice_match, feedback="Answer recorded",
+        heard=heard or None, transcript_source=source,
     )
 
 

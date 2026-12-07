@@ -1,4 +1,6 @@
 # noqa: EXE002
+import logging
+import threading
 import time
 from contextlib import asynccontextmanager
 
@@ -17,7 +19,22 @@ from backend.db.database import init_db
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    if settings.STT_ENABLED:
+        # Load (and on first run download) the Whisper model in the background so the
+        # first AI-call answer doesn't pay the start-up cost.
+        threading.Thread(target=_warm_stt, daemon=True).start()
     yield
+
+
+def _warm_stt() -> None:
+    try:
+        import numpy as np
+
+        from backend.services.stt_service import transcribe_samples
+        # One dummy pass loads the model, the VAD and compiles the first kernels.
+        transcribe_samples(np.random.default_rng(0).normal(0, 0.01, 16000).astype(np.float32))
+    except Exception as e:  # noqa: BLE001
+        logging.getLogger(__name__).warning("Whisper warm-up failed: %s", e)
 
 
 app = FastAPI(

@@ -166,3 +166,104 @@ def test_fallback_fields(client):
     sid = _session(client, {"full_name": "A B", "document_type": "Passport", "dob": "05-11-1990"})
     qs = client.post("/api/v1/call/start", json={"session_id": sid}).json()["questions"]
     assert len(qs) == 3
+
+
+# ---- transcript priority: typed > server Whisper > browser -------------------------------------
+
+def _wav() -> bytes:
+    t = np.arange(int(16000 * 2)) / 16000
+    buf = io.BytesIO()
+    sf.write(buf, (0.3 * np.sin(2 * np.pi * 220 * t)).astype("float32"), 16000, format="WAV")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def stt(monkeypatch):
+    """Patch the transcriber used by call.py; set stt['text'] to control, stt['calls'] counts."""
+    state = {"text": None, "calls": 0}
+
+    def fake(_audio):
+        state["calls"] += 1
+        return state["text"]
+
+    monkeypatch.setattr("backend.api.v1.call.transcribe_wav_bytes", fake)
+    return state
+
+
+def _year_question(client):
+    sid = _session(client)
+    qs = client.post("/api/v1/call/start", json={"session_id": sid}).json()["questions"]
+    q = next(x for x in qs if "year" in x["text"].lower() or "born" in x["text"].lower())
+    return sid, q["id"]
+
+
+def _events_text(sid) -> list[str]:
+    from backend.db.models import VerificationSession
+    with database.SessionLocal() as db:
+        s = db.get(VerificationSession, sid)
+        return [str(e.detail) for e in s.events]
+
+
+def _post(client, sid, qid, audio=True, **data):
+    files = {"audio": ("a.wav", _wav(), "audio/wav")} if audio else None
+    return client.post("/api/v1/call/answer", data={"session_id": sid, "question_id": qid, **data}, files=files)
+
+
+def test_typed_beats_audio_and_browser(client, stt):
+    stt["text"] = "nineteen seventy"
+    sid, qid = _year_question(client)
+    r = _post(client, sid, qid, typed_answer="nineteen ninety eight", transcript="nineteen sixty")
+    j = r.json()
+    assert j["correct"] is True and j["transcript_source"] == "typed"
+    assert j["heard"] == "nineteen ninety eight"
+    assert stt["calls"] == 0
+
+
+def test_server_transcript_beats_browser(client, stt):
+    stt["text"] = "I was born in nineteen ninety eight"
+    sid, qid = _year_question(client)
+    j = _post(client, sid, qid, transcript="nineteen seventy").json()
+    assert j["correct"] is True and j["transcript_source"] == "server"
+    assert j["heard"] == "I was born in nineteen ninety eight"
+    assert stt["calls"] == 1
+    # server transcript wrong, browser right -> still graded on server text
+    stt["text"] = "nineteen seventy"
+    j = _post(client, sid, qid, transcript="nineteen ninety eight").json()
+    assert j["correct"] is False and j["transcript_source"] == "server"
+
+
+@pytest.mark.parametrize("server_text", [None, "", "   "])
+def test_empty_server_falls_back_to_browser(client, stt, server_text):
+    stt["text"] = server_text
+    sid, qid = _year_question(client)
+    j = _post(client, sid, qid, transcript="nineteen ninety eight").json()
+    assert stt["calls"] == 1
+    assert j["correct"] is True and j["transcript_source"] == "browser"
+    assert j["heard"] == "nineteen ninety eight"
+
+
+def test_nothing_at_all(client, stt):
+    sid, qid = _year_question(client)
+    j = client.post("/api/v1/call/answer", data={"session_id": sid, "question_id": qid}).json()
+    assert j["correct"] is False and j["transcript_source"] is None and j["heard"] is None
+    assert stt["calls"] == 0
+    # audio but transcriber and browser both empty
+    j = _post(client, sid, qid).json()
+    assert j["correct"] is False and j["transcript_source"] is None and j["heard"] is None
+
+
+def test_no_leak_of_expected_or_heard(client, stt):
+    stt["text"] = "my secret utterance nineteen ninety eight"
+    sid, qid = _year_question(client)
+    r = _post(client, sid, qid, transcript="zzzbrowser")
+    assert r.status_code == 200
+    low = r.text.lower()
+    # expected year only appears if the user said it; the response must not carry any other secret
+    for s in ("zx48271956", "1956", "passport"):
+        assert s not in low
+    r2 = _post(client, sid, qid, typed_answer="typedsecretword")
+    assert "zx48271956" not in r2.text.lower()
+    events = " ".join(_events_text(sid)).lower()
+    assert events
+    for s in SECRETS + ["secret utterance", "typedsecretword", "zzzbrowser"]:
+        assert s.lower() not in events

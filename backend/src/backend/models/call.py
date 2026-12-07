@@ -22,6 +22,8 @@ class CallAnswerResponse(BaseModel):
     voice_similarity: float | None = None
     voice_match: bool | None = None
     feedback: str = "Answer recorded"
+    heard: str | None = None  # transcript that was graded (shown back to the speaker only, never logged)
+    transcript_source: str | None = None  # "typed" | "server" (Whisper) | "browser" | None
 
 
 class CallCompleteRequest(BaseModel):

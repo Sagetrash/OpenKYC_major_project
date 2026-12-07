@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, Mic, Phone, RefreshCw, SkipForward, X } from 'lucide-react';
+import { AlertCircle, Check, Keyboard, Mic, Phone, RefreshCw, SkipForward, X } from 'lucide-react';
 import type { ExtractedDocumentData } from '../types';
 import { ConfidenceDial } from '../components/ConfidenceDial';
 import { CallOrb, type OrbState } from '../components/CallOrb';
 import { blobTo16kWav } from '../lib/audio';
+import { createSilenceDetector, type SilenceDetector } from '../lib/vad';
 import {
   completeCall,
   startCall,
@@ -17,7 +18,6 @@ import {
   getSpeechRecognitionCtor,
   readTranscript,
   speak,
-  speechRecognitionSupported,
   type SpeechRecognitionLike,
 } from '../lib/speech';
 
@@ -30,7 +30,7 @@ interface CallStepProps {
 type Phase = 'intro' | 'connecting' | 'call' | 'completing' | 'summary';
 type CallState = 'speaking' | 'listening' | 'submitting';
 
-const MAX_LISTEN_MS = 12000;
+const MAX_LISTEN_MS = 15000;
 const MIN_AUDIO_BYTES = 16000 * 2; // ~1 s of 16 kHz 16-bit mono PCM
 
 export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComplete }) => {
@@ -44,7 +44,10 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
   const [summary, setSummary] = useState<CallCompleteResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const sttSupported = speechRecognitionSupported();
+  const [typing, setTyping] = useState(false);
+  const [level, setLevel] = useState(0);
+  const [lastHeard, setLastHeard] = useState<string | null>(null);
+  const vadRef = useRef<SilenceDetector | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -58,6 +61,9 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
 
   const stopCapture = useCallback(() => {
     window.clearTimeout(timerRef.current);
+    vadRef.current?.stop();
+    vadRef.current = null;
+    setLevel(0);
     const rec = recogRef.current;
     recogRef.current = null;
     if (rec) {
@@ -130,10 +136,14 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
             wav = null;
           }
         }
-        const text = skipped ? '' : (typedRef.current || transcriptRef.current).trim();
-        const res = await submitAnswer(sessionId, q.id, text, wav);
+        // Whisper on the server transcribes `wav` (primary); the browser caption is only a fallback.
+        const caption = skipped ? '' : transcriptRef.current.trim();
+        const typedText = skipped ? '' : typedRef.current.trim();
+        const res = await submitAnswer(sessionId, q.id, caption, skipped ? null : wav, typedText);
         if (!mountedRef.current || myRun !== runIdRef.current) return;
         setResults((prev) => ({ ...prev, [q.id]: res }));
+        setLastHeard(skipped ? null : res.heard);
+        setTyping(false);
         setTranscript('');
         setTyped('');
         transcriptRef.current = '';
@@ -175,18 +185,18 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
         recog.lang = 'en-IN';
         recog.continuous = false;
         recog.interimResults = true;
+        // Live caption only (works in Google Chrome). Grading uses the server-side Whisper
+        // transcript, so a failing/unsupported browser recogniser is simply ignored.
+        recog.continuous = true;
         recog.onresult = (e) => {
-          const { text, isFinal } = readTranscript(e);
+          const { text } = readTranscript(e);
           transcriptRef.current = text;
           setTranscript(text);
-          if (isFinal) window.setTimeout(() => void finishAnswer(q, false), 600);
         };
         recog.onerror = () => {
-          /* onend follows; user can still use Done */
+          if (recogRef.current === recog) recogRef.current = null;
         };
-        recog.onend = () => {
-          if (recogRef.current === recog && transcriptRef.current) void finishAnswer(q, false);
-        };
+        recog.onend = null;
         recogRef.current = recog;
         try {
           recog.start();
@@ -194,8 +204,20 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
           recogRef.current = null;
         }
       }
+      try {
+        vadRef.current = createSilenceDetector(stream, {
+          onSilence: () => {
+            if (!typedRef.current) void finishAnswer(q, false);
+          },
+          onLevel: setLevel,
+        });
+      } catch {
+        vadRef.current = null;
+      }
       setCallState('listening');
-      timerRef.current = window.setTimeout(() => void finishAnswer(q, false), MAX_LISTEN_MS);
+      timerRef.current = window.setTimeout(() => {
+        if (!typedRef.current) void finishAnswer(q, false);
+      }, MAX_LISTEN_MS);
     },
     [finishAnswer],
   );
@@ -293,9 +315,7 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
         <ul className="w-full text-sm text-slate-300 space-y-2 mb-6 bg-slate-900/60 border border-slate-700 rounded-2xl p-4">
           <li className="flex gap-2"><Mic className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> A microphone is required; allow access when asked.</li>
           <li className="flex gap-2"><Phone className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> Turn your speaker on so you can hear the questions.</li>
-          {!sttSupported && (
-            <li className="flex gap-2"><AlertCircle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" /> Your browser has no speech recognition, so you will type your answers while your voice is still recorded.</li>
-          )}
+          <li className="flex gap-2"><Check className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> Pause when you finish an answer: it is sent automatically and transcribed by an open-source Whisper model on the server.</li>
         </ul>
         {error && (
           <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg mb-4 w-full">
@@ -373,7 +393,11 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
   const q = call?.questions[Math.min(index, total - 1)];
   const orb: OrbState = callState === 'speaking' ? 'speaking' : callState === 'listening' ? 'listening' : 'thinking';
   const status =
-    callState === 'speaking' ? 'Agent is speaking…' : callState === 'listening' ? 'Listening — speak now' : 'Checking your answer…';
+    callState === 'speaking'
+      ? 'Agent is speaking…'
+      : callState === 'listening'
+        ? 'Listening — speak now, then pause'
+        : 'Transcribing and checking your answer…';
 
   return (
     <div className={shell}>
@@ -385,11 +409,36 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
       {q && <p className="text-xl font-medium text-white text-center mb-4">{q.text}</p>}
 
       <div className="w-full min-h-[64px] p-4 mb-3 bg-slate-900/60 border border-slate-700 rounded-2xl text-slate-300 text-center italic">
-        {transcript || (callState === 'listening' ? (sttSupported ? 'Waiting for your voice…' : '') : '')}
+        {transcript ||
+          (callState === 'listening' ? 'Speak your answer…' : callState === 'submitting' ? 'Transcribing…' : '')}
+        {callState === 'listening' && (
+          <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden" aria-label="Microphone level">
+            <div
+              className="h-full bg-emerald-400 transition-[width] duration-75"
+              style={{ width: `${Math.round(level * 100)}%` }}
+            />
+          </div>
+        )}
       </div>
 
-      {!sttSupported && callState === 'listening' && (
+      {lastHeard && callState !== 'submitting' && (
+        <p className="text-xs text-slate-500 mb-3">
+          Last answer heard as: <span className="text-slate-300">“{lastHeard}”</span>
+        </p>
+      )}
+
+      {callState === 'listening' && !typing && (
+        <button
+          onClick={() => setTyping(true)}
+          className="mb-3 text-xs text-slate-400 hover:text-slate-200 inline-flex items-center gap-1"
+        >
+          <Keyboard className="w-3.5 h-3.5" /> Type the answer instead
+        </button>
+      )}
+
+      {typing && callState === 'listening' && (
         <input
+          autoFocus
           value={typed}
           onChange={(e) => {
             setTyped(e.target.value);

@@ -43,6 +43,10 @@ class Settings(BaseModel):
     GEMINI_FALLBACK_MODELS: list[str] = _csv_env("GEMINI_FALLBACK_MODELS", "gemini-2.5-flash,gemini-flash-latest")
     CALL_MODEL_NAME: str = os.getenv("CALL_MODEL_NAME", os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite"))
 
+    # --- Server-side speech-to-text (faster-whisper) for the AI call ---
+    STT_ENABLED: bool = os.getenv("STT_ENABLED", "true").lower() in ("1", "true", "yes")
+    STT_MODEL_NAME: str = os.getenv("STT_MODEL_NAME", "base.en")  # tiny.en | base.en | small.en
+
     # --- Persistence ---
     # Local dev: SQLite file. Production: managed Postgres (e.g. Neon) via DATABASE_URL.
     DATABASE_URL: str = _normalize_db_url(os.getenv("DATABASE_URL", "sqlite:///./openkyc.db"))
