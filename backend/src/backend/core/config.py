@@ -39,6 +39,8 @@ class Settings(BaseModel):
     # --- Gemini ---
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     OCR_MODEL_NAME: str = os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite")
+    # Tried in order when the primary model is overloaded/rate-limited (free tier 503/429).
+    GEMINI_FALLBACK_MODELS: list[str] = _csv_env("GEMINI_FALLBACK_MODELS", "gemini-2.5-flash,gemini-flash-latest")
     CALL_MODEL_NAME: str = os.getenv("CALL_MODEL_NAME", os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite"))
 
     # --- Persistence ---

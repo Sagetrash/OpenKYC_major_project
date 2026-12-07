@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.v1.call import router as call_router
 from backend.api.v1.documents import router as documents_router
 from backend.api.v1.face import router as face_router
 from backend.api.v1.sessions import router as sessions_router
@@ -47,6 +48,7 @@ app.include_router(sessions_router, prefix="/api/v1")
 app.include_router(documents_router, prefix = "/api/v1")
 app.include_router(face_router, prefix="/api/v1")
 app.include_router(voice_router, prefix="/api/v1")
+app.include_router(call_router, prefix="/api/v1")
 @app.get("/health",tags = ["health"])
 async def health_check():
     return {"status": status.HTTP_200_OK, "service":settings.PROJECT_NAME}

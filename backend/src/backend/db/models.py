@@ -73,9 +73,9 @@ class VerificationSession(Base):
     finalized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # --- Transient PII: wiped on finalize ---
-    transient_identity: Mapped[dict[str, Any] | None] = mapped_column(JSON)
-    transient_voice_embedding: Mapped[list[float] | None] = mapped_column(JSON)
-    transient_call_state: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # questions WITH expected answers
+    transient_identity: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+    transient_voice_embedding: Mapped[list[float] | None] = mapped_column(JSON(none_as_null=True))
+    transient_call_state: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))  # questions WITH expected answers
 
     events: Mapped[list["AuditEvent"]] = relationship(
         back_populates="session", cascade="all, delete-orphan", order_by="AuditEvent.id"
