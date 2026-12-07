@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Cpu, CreditCard, Camera, ChevronDown, Mic, ScanFace, Trash2, Volume2 } from 'lucide-react';
+import { ArrowRight, Cpu, CreditCard, Camera, ChevronDown, FileText, Mic, ScanFace, Trash2, Volume2 } from 'lucide-react';
 import { Alert, Button, Card, SectionTitle } from '../components/ui';
 
 export interface LandingProps {
@@ -18,8 +18,9 @@ const needs = [
 ];
 
 const trust = [
-  { Icon: Cpu, text: 'Audio is encoded on your device' },
-  { Icon: ScanFace, text: 'Biometric matching runs on our server' },
+  { Icon: Cpu, text: 'Audio is encoded on your device, then sent to our server' },
+  { Icon: ScanFace, text: 'Face and voice matching and speech-to-text run on our server' },
+  { Icon: FileText, text: 'Document text is read by Google Gemini' },
   { Icon: Trash2, text: 'Personal data is erased after the decision' },
 ];
 
@@ -39,7 +40,7 @@ export function Landing({ onStart, starting, error, onRetry }: LandingProps) {
         as="h1"
         eyebrow="Secure identity verification"
         title={<span className="text-4xl leading-tight sm:text-5xl">Verify your identity in about three minutes</span>}
-        description="Confirm who you are with your ID, your face and your voice. Nothing leaves the verification session."
+        description="Confirm who you are with your ID, your face and your voice. Biometric checks run on our server and your personal data is erased once a decision is made."
         className="[&_p:last-child]:max-w-xl [&_p:last-child]:text-base"
       />
 
@@ -111,7 +112,7 @@ export function Landing({ onStart, starting, error, onRetry }: LandingProps) {
         </div>
       </section>
 
-      <ul className="mt-8 grid gap-3 border-t border-line pt-6 sm:grid-cols-3">
+      <ul className="mt-8 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
         {trust.map(({ Icon, text }) => (
           <li key={text} className="flex items-start gap-2.5 text-xs text-ink-muted">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-faint" />

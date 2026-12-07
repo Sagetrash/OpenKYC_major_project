@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, Keyboard, Mic, Phone, RefreshCw, SkipForward, X } from 'lucide-react';
+import { ArrowRight, Check, Keyboard, Mic, Phone, RefreshCw, ShieldCheck, SkipForward, Volume2, X } from 'lucide-react';
 import type { ExtractedDocumentData } from '../types';
 import { ConfidenceDial } from '../components/ConfidenceDial';
 import { CallOrb, type OrbState } from '../components/CallOrb';
@@ -14,6 +14,10 @@ import {
   type CallStartResponse,
 } from '../lib/callApi';
 import { cancelSpeech, speak } from '../lib/speech';
+import { Alert, Badge, Button, Card, CardBody, SectionTitle, Spinner } from '../components/ui';
+import { cn } from '../components/ui/cn';
+import { LevelMeter } from '../components/call/LevelMeter';
+import { CallClock } from '../components/call/CallClock';
 
 interface CallStepProps {
   sessionId: string | null;
@@ -237,103 +241,139 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
     }
   };
 
-  const shell = 'flex flex-col items-center w-full max-w-2xl mx-auto py-8 px-6 bg-slate-800/50 border border-indigo-500/30 rounded-3xl';
+  const header = (
+    <SectionTitle
+      eyebrow="Step 4 of 5"
+      title="AI verification call"
+      description="Answer three short questions about your document, out loud."
+    />
+  );
 
   if (!sessionId || !docData) {
     return (
-      <div className={shell}>
-        <AlertCircle className="w-10 h-10 text-amber-400 mb-3" />
-        <h2 className="text-2xl font-bold text-white mb-2">AI Verification Call</h2>
-        <p className="text-slate-400 text-center">
-          Please complete the document step first — the call uses details from your document.
-        </p>
+      <div className="w-full space-y-6">
+        {header}
+        <Alert tone="warning">
+          Please complete the document step first. The call uses details from your document.
+        </Alert>
       </div>
     );
   }
 
   if (phase === 'intro' || phase === 'connecting') {
     return (
-      <div className={shell}>
-        <div className="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(99,102,241,0.2)]">
-          <Phone className="w-10 h-10 text-indigo-400" />
+      <div className="w-full space-y-6">
+        {header}
+        <Card>
+          <CardBody className="space-y-5">
+            <div className="flex items-center gap-3">
+              <div className="flex size-11 items-center justify-center rounded-full border border-line bg-surface-2">
+                <ShieldCheck className="size-5 text-indigo-300" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-ink">Verification agent</p>
+                <p className="text-xs text-ink-muted">Automated compliance call</p>
+              </div>
+            </div>
+            <ul className="space-y-3 border-t border-line pt-4 text-sm text-ink-muted">
+              <li className="flex gap-3">
+                <Mic className="mt-0.5 size-4 shrink-0 text-ink-faint" />
+                A microphone is required; allow access when asked.
+              </li>
+              <li className="flex gap-3">
+                <Volume2 className="mt-0.5 size-4 shrink-0 text-ink-faint" />
+                Turn your speaker on so you can hear the questions.
+              </li>
+              <li className="flex gap-3">
+                <Check className="mt-0.5 size-4 shrink-0 text-ink-faint" />
+                Answers are transcribed on the server by open-source Whisper and sent automatically when you pause.
+              </li>
+            </ul>
+          </CardBody>
+        </Card>
+        {error && <Alert tone="danger">{error}</Alert>}
+        <div className="flex justify-end border-t border-line pt-5">
+          <Button
+            size="lg"
+            onClick={handleStart}
+            loading={phase === 'connecting'}
+            icon={<Phone className="size-4" />}
+          >
+            {phase === 'connecting' ? 'Connecting…' : 'Start verification call'}
+          </Button>
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2">AI Verification Call</h2>
-        <p className="text-slate-400 text-center mb-6 max-w-md">
-          An AI compliance officer will ask you 3 short questions about your document. Answer out loud — your
-          voice is checked against your earlier voice sample.
-        </p>
-        <ul className="w-full text-sm text-slate-300 space-y-2 mb-6 bg-slate-900/60 border border-slate-700 rounded-2xl p-4">
-          <li className="flex gap-2"><Mic className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> A microphone is required; allow access when asked.</li>
-          <li className="flex gap-2"><Phone className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> Turn your speaker on so you can hear the questions.</li>
-          <li className="flex gap-2"><Check className="w-4 h-4 mt-0.5 text-indigo-400 shrink-0" /> Pause when you finish an answer: it is sent automatically and transcribed by an open-source Whisper model on the server.</li>
-        </ul>
-        {error && (
-          <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg mb-4 w-full">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <p className="text-sm">{error}</p>
-          </div>
-        )}
-        <button
-          onClick={handleStart}
-          disabled={phase === 'connecting'}
-          className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition-colors"
-        >
-          {phase === 'connecting' ? 'Connecting…' : 'Start verification call'}
-        </button>
       </div>
     );
   }
 
   if (phase === 'completing') {
     return (
-      <div className={shell}>
-        <div className="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4" />
-        <p className="text-slate-300">Wrapping up the call…</p>
+      <div className="w-full space-y-6">
+        {header}
+        <Card>
+          <CardBody className="flex items-center justify-center gap-3 py-12 text-sm text-ink-muted">
+            <Spinner className="size-5 text-accent" /> Wrapping up the call…
+          </CardBody>
+        </Card>
       </div>
     );
   }
 
   if (phase === 'summary') {
     return (
-      <div className={shell}>
-        <h2 className="text-2xl font-bold text-white mb-4">Call complete</h2>
-        {error && (
-          <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg mb-4 w-full">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <p className="text-sm">{error}</p>
-          </div>
-        )}
+      <div className="w-full space-y-6">
+        <SectionTitle eyebrow="Step 4 of 5" title="Call complete" description="Summary of your verification call." />
+        {error && <Alert tone="danger">{error}</Alert>}
         {summary && (
-          <>
-            <ConfidenceDial score={summary.call_score} size={120} />
-            <p className="text-slate-400 text-sm mt-2 mb-4">
-              {summary.correct} of {summary.total} answers correct
-              {summary.call_voice_similarity !== null &&
-                ` · voice similarity ${(summary.call_voice_similarity * 100).toFixed(0)}%`}
-            </p>
-            <ul className="w-full space-y-2 mb-6">
-              {summary.questions.map((q) => (
-                <li key={q.id} className="flex items-center gap-3 p-3 bg-slate-900/60 border border-slate-700 rounded-xl">
-                  {q.correct ? (
-                    <Check className="w-5 h-5 text-emerald-400 shrink-0" />
-                  ) : (
-                    <X className="w-5 h-5 text-red-400 shrink-0" />
-                  )}
-                  <span className="flex-1 text-sm text-slate-200">{q.text}</span>
-                  {q.voice_similarity !== null && (
-                    <span className="text-xs text-slate-400">{(q.voice_similarity * 100).toFixed(0)}% voice</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
+          <Card>
+            <CardBody className="space-y-6">
+              <div className="flex flex-col items-center gap-6 sm:flex-row">
+                <ConfidenceDial score={summary.call_score} size={120} />
+                <dl className="grid flex-1 grid-cols-2 gap-4 self-stretch sm:self-center">
+                  <div>
+                    <dt className="text-xs text-ink-muted">Answers correct</dt>
+                    <dd className="mt-1 font-mono text-2xl font-semibold text-ink tabular">
+                      {summary.correct} of {summary.total}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-muted">Avg. voice similarity</dt>
+                    <dd className="mt-1 font-mono text-2xl font-semibold text-ink tabular">
+                      {summary.call_voice_similarity !== null
+                        ? `${(summary.call_voice_similarity * 100).toFixed(0)}%`
+                        : '—'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <ul className="divide-y divide-line border-t border-line">
+                {summary.questions.map((q) => (
+                  <li key={q.id} className="flex items-center gap-3 py-3">
+                    <span
+                      className={cn(
+                        'flex size-6 shrink-0 items-center justify-center rounded-full',
+                        q.correct ? 'bg-success-soft text-emerald-300' : 'bg-danger-soft text-rose-300',
+                      )}
+                    >
+                      {q.correct ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+                    </span>
+                    <span className="flex-1 text-sm text-ink">{q.text}</span>
+                    {q.voice_similarity !== null && (
+                      <span className="font-mono text-xs text-ink-muted tabular">
+                        {(q.voice_similarity * 100).toFixed(0)}% voice
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </CardBody>
+          </Card>
         )}
-        <button
-          onClick={onComplete}
-          className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-colors"
-        >
-          View verification result
-        </button>
+        <div className="flex justify-end border-t border-line pt-5">
+          <Button onClick={onComplete} iconRight={<ArrowRight className="size-4" />}>
+            View decision
+          </Button>
+        </div>
       </div>
     );
   }
@@ -348,107 +388,124 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
       : callState === 'listening'
         ? 'Listening — speak now, then pause'
         : 'Transcribing and checking your answer…';
+  const qNum = Math.min(index + 1, total);
 
   return (
-    <div className={shell}>
-      <p className="text-xs font-semibold text-indigo-300 uppercase tracking-wide mb-2">
-        Question {Math.min(index + 1, total)} of {total}
-      </p>
-      <CallOrb state={orb} />
-      <p className="text-sm text-slate-400 mt-2 mb-4">{status}</p>
-      {q && <p className="text-xl font-medium text-white text-center mb-4">{q.text}</p>}
-
-      <div className="w-full min-h-[64px] p-4 mb-3 bg-slate-900/60 border border-slate-700 rounded-2xl text-slate-300 text-center italic">
-        {callState === 'listening' ? 'Speak your answer…' : callState === 'submitting' ? 'Transcribing…' : ''}
-        {callState === 'listening' && (
-          <div className="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden" aria-label="Microphone level">
-            <div
-              className="h-full bg-emerald-400 transition-[width] duration-75"
-              style={{ width: `${Math.round(level * 100)}%` }}
-            />
+    <div className="w-full space-y-6">
+      {header}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-surface-2/50 px-5 py-3">
+          <div className="flex items-center gap-3">
+            <Badge tone="danger">
+              <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-danger" />
+              Live
+            </Badge>
+            <CallClock />
           </div>
-        )}
-      </div>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-ink-muted">
+              Question <span className="font-mono tabular text-ink">{qNum}</span> of{' '}
+              <span className="font-mono tabular">{total}</span>
+            </span>
+            <div className="flex gap-1" aria-hidden>
+              {Array.from({ length: total }, (_, i) => (
+                <span
+                  key={i}
+                  className={cn('h-1 w-6 rounded-full transition-colors', i < qNum ? 'bg-accent' : 'bg-line')}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
 
-      {lastHeard && callState !== 'submitting' && (
-        <p className="text-xs text-slate-500 mb-3">
-          Last answer heard as: <span className="text-slate-300">“{lastHeard}”</span>
-        </p>
-      )}
+        <CardBody className="flex flex-col items-center gap-5 px-6 py-8">
+          <CallOrb state={orb} />
+          <div className="text-center">
+            <p className="text-sm font-medium text-ink">Verification agent</p>
+            <p className="mt-0.5 text-xs text-ink-muted" aria-live="polite">
+              {status}
+            </p>
+          </div>
+          {q && (
+            <p className="max-w-2xl text-center text-xl font-medium leading-snug text-ink md:text-2xl">{q.text}</p>
+          )}
 
-      {callState === 'listening' && !typing && (
-        <button
-          onClick={() => setTyping(true)}
-          className="mb-3 text-xs text-slate-400 hover:text-slate-200 inline-flex items-center gap-1"
-        >
-          <Keyboard className="w-3.5 h-3.5" /> Type the answer instead
-        </button>
-      )}
+          <div className="w-full max-w-xl space-y-3 rounded-lg border border-line bg-surface-2/60 p-4">
+            <p className="text-center text-xs text-ink-muted">
+              {callState === 'listening' ? 'Speak your answer' : callState === 'submitting' ? 'Transcribing…' : 'Waiting for the question to finish'}
+            </p>
+            <LevelMeter level={level} active={callState === 'listening'} />
+            {typing && callState === 'listening' && (
+              <input
+                autoFocus
+                value={typed}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  typedRef.current = e.target.value;
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && q) void finishAnswer(q, false);
+                }}
+                placeholder="Type your answer"
+                className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+              />
+            )}
+          </div>
 
-      {typing && callState === 'listening' && (
-        <input
-          autoFocus
-          value={typed}
-          onChange={(e) => {
-            setTyped(e.target.value);
-            typedRef.current = e.target.value;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && q) void finishAnswer(q, false);
-          }}
-          placeholder="Type your answer"
-          className="w-full mb-3 px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-        />
-      )}
+          {lastHeard && callState !== 'submitting' && (
+            <p className="text-xs text-ink-muted">
+              Last answer heard as: <span className="text-ink">&ldquo;{lastHeard}&rdquo;</span>
+            </p>
+          )}
 
-      {error && (
-        <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg mb-3 w-full">
-          <AlertCircle className="w-5 h-5 shrink-0" />
-          <p className="text-sm">{error}</p>
+          {callState === 'listening' && !typing && (
+            <Button variant="ghost" size="sm" icon={<Keyboard className="size-3.5" />} onClick={() => setTyping(true)}>
+              Type the answer instead
+            </Button>
+          )}
+
+          {error && <Alert tone="danger" className="w-full max-w-xl">{error}</Alert>}
+        </CardBody>
+
+        <div className="flex items-center justify-center gap-2 border-t border-line bg-surface-2/50 px-5 py-4">
+          <Button onClick={() => q && void finishAnswer(q, false)} disabled={callState !== 'listening'}>
+            Done answering
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<RefreshCw className="size-4" />}
+            onClick={() => void askQuestion(index, false)}
+            disabled={callState === 'submitting'}
+          >
+            Repeat
+          </Button>
+          <Button
+            variant="ghost"
+            icon={<SkipForward className="size-4" />}
+            onClick={() => q && void finishAnswer(q, true)}
+            disabled={callState === 'submitting'}
+          >
+            Skip
+          </Button>
+        </div>
+      </Card>
+
+      {call && Object.keys(results).length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {call.questions.map((cq, i) => {
+            const r = results[cq.id];
+            if (!r) return null;
+            return (
+              <Badge key={cq.id} tone={r.correct ? 'success' : 'danger'}>
+                {r.correct ? <Check className="size-3" /> : <X className="size-3" />} Q{i + 1}
+                {r.voice_similarity !== null && (
+                  <span className="font-mono tabular">· voice {(r.voice_similarity * 100).toFixed(0)}%</span>
+                )}
+              </Badge>
+            );
+          })}
         </div>
       )}
-
-      <div className="flex gap-2 w-full mb-4">
-        <button
-          onClick={() => q && void finishAnswer(q, false)}
-          disabled={callState !== 'listening'}
-          className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition-colors"
-        >
-          Done answering
-        </button>
-        <button
-          onClick={() => void askQuestion(index, false)}
-          disabled={callState === 'submitting'}
-          className="px-4 py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white rounded-xl font-semibold flex items-center gap-1"
-        >
-          <RefreshCw className="w-4 h-4" /> Repeat
-        </button>
-        <button
-          onClick={() => q && void finishAnswer(q, true)}
-          disabled={callState === 'submitting'}
-          className="px-4 py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white rounded-xl font-semibold flex items-center gap-1"
-        >
-          <SkipForward className="w-4 h-4" /> Skip
-        </button>
-      </div>
-
-      <div className="flex flex-wrap gap-2 justify-center">
-        {call?.questions.map((cq, i) => {
-          const r = results[cq.id];
-          if (!r) return null;
-          return (
-            <span
-              key={cq.id}
-              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                r.correct ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
-              }`}
-            >
-              {r.correct ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />} Q{i + 1}
-              {r.voice_similarity !== null && ` · voice ${(r.voice_similarity * 100).toFixed(0)}%`}
-            </span>
-          );
-        })}
-      </div>
     </div>
   );
 };

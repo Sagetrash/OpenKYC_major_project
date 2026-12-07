@@ -1,5 +1,6 @@
 import React from 'react';
-import clsx from 'clsx';
+import { Check } from 'lucide-react';
+import { cn } from './ui';
 
 interface FieldBadgeProps {
   label: string;
@@ -8,15 +9,15 @@ interface FieldBadgeProps {
 }
 
 export const FieldBadge: React.FC<FieldBadgeProps> = ({ label, value, icon }) => {
+  const present = value !== null && value !== '';
   return (
-    <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 flex items-start gap-3">
-      {icon && <div className="text-slate-400 mt-1">{icon}</div>}
-      <div className="flex flex-col">
-        <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">{label}</span>
-        <span className={clsx("text-sm font-medium mt-1", value === null ? "text-slate-500 italic" : "text-white")}>
-          {value === null ? 'N/A' : value}
-        </span>
-      </div>
+    <div className="flex items-center gap-3 py-2.5">
+      {icon && <span className="shrink-0 text-ink-faint [&>svg]:size-4">{icon}</span>}
+      <span className="w-32 shrink-0 text-sm text-ink-muted">{label}</span>
+      <span className={cn('min-w-0 flex-1 truncate text-sm', present ? 'font-mono text-ink' : 'text-ink-faint')}>
+        {present ? value : 'Not found'}
+      </span>
+      {present && <Check aria-label="Field detected" className="size-4 shrink-0 text-success" />}
     </div>
   );
 };

@@ -6,12 +6,12 @@ import type { Tone } from '../ui';
 
 const pct = (v: number | null | undefined): string => (v == null ? '' : `${Math.round(v * (v <= 1 ? 100 : 1))}%`);
 
-function Row({ label, children }: { label: string; children: ReactNode | null }) {
+function Row({ label, children }: { label: string; children?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2 text-xs">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="flex items-center gap-2 text-right text-ink">
-        {children ?? <span className="text-ink-faint">Pending</span>}
+        {children || <span className="text-ink-faint">Pending</span>}
       </dd>
     </div>
   );

@@ -1,10 +1,11 @@
 import React, { useState, useRef } from 'react';
 import type { DocumentUploadResponse, ExtractedDocumentData } from '../types';
 import { apiUrl } from '../lib/api';
-import { Camera, Upload, AlertCircle, FileText, Calendar, Hash, Globe, User } from 'lucide-react';
+import { ArrowRight, Calendar, FileText, Globe, Hash, RefreshCw, TriangleAlert, User } from 'lucide-react';
 import { FieldBadge } from '../components/FieldBadge';
-import { ConfidenceDial } from '../components/ConfidenceDial';
-import clsx from 'clsx';
+import { DropZone } from '../components/doc/DropZone';
+import { ScanFrame } from '../components/doc/ScanFrame';
+import { Alert, Badge, Button, Card, CardBody, ProgressBar, SectionTitle } from '../components/ui';
 
 interface DocumentStepProps {
   sessionId: string | null;
@@ -36,6 +37,7 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({ sessionId, onComplet
       return;
     }
     setError(null);
+    setResult(null);
     setSelectedFile(file);
     
     const reader = new FileReader();
@@ -96,133 +98,114 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({ sessionId, onComplet
     }
   };
 
+  const isExpired = (() => {
+    const m = result?.data.expiry_date?.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!m) return false;
+    const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59);
+    return d.getTime() < new Date().getTime();
+  })();
+
+  const confidence = result ? Math.round(result.data.confidence_score * 100) : 0;
+  const confTone = confidence >= 75 ? 'success' : confidence >= 50 ? 'warning' : 'danger';
+
+  const portraitInset = result ? (
+    result.portrait_base64 ? (
+      <figure className="w-20 overflow-hidden rounded-lg border border-line bg-surface shadow-lg shadow-black/40">
+        <img src={`data:image/jpeg;base64,${result.portrait_base64}`} alt="Detected portrait" className="aspect-[3/4] w-full object-cover" />
+        <figcaption className="bg-surface px-1.5 py-1 text-center text-[10px] leading-3 text-ink-muted">Detected portrait</figcaption>
+      </figure>
+    ) : (
+      <Badge tone="warning" className="bg-surface/90">
+        <TriangleAlert className="size-3" /> No portrait found
+      </Badge>
+    )
+  ) : null;
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl mx-auto">
-      {/* LEFT COLUMN: Upload Zone */}
-      <div className="flex flex-col gap-4">
-        <h2 className="text-2xl font-bold text-white mb-2">Upload ID Document</h2>
-        <p className="text-slate-400 mb-4">Please upload a clear picture of your Passport, National ID, or Driver's License.</p>
-        
-        <div
-          className={clsx(
-            "relative border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center min-h-[300px] transition-all overflow-hidden cursor-pointer",
-            dragOver ? "border-indigo-500 bg-indigo-500/10" : "border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-600",
-            imagePreview && !dragOver ? "border-indigo-500/50" : ""
-          )}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          onClick={() => !result &&!isProcessing && fileInputRef.current?.click()}
-        >
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            accept="image/*"
-            onChange={handleFileSelect}
-            disabled={isProcessing}
-          />
+    <div className="w-full space-y-6">
+      <SectionTitle
+        eyebrow="Step 1 of 5"
+        title="Upload your ID document"
+        description="Upload a clear photo of your passport, national ID or driver's licence. We extract the details and your portrait automatically."
+      />
 
-          {imagePreview ? (
-            <>
-              <img src={imagePreview} alt="Preview" className="absolute inset-0 w-full h-full object-cover opacity-60" />
-              <div className="absolute inset-0 bg-slate-900/40" />
-              
-              {isProcessing && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm z-10">
-                  <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4" />
-                  <p className="text-indigo-400 font-medium animate-pulse">Analyzing document...</p>
-                  <p className="text-slate-400 text-sm mt-2">Extracting OCR data & biometric face...</p>
+      <Card>
+        <CardBody className="p-5">
+          <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileSelect} disabled={isProcessing} />
+
+          {!imagePreview ? (
+            <DropZone
+              dragOver={dragOver}
+              onBrowse={() => fileInputRef.current?.click()}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            />
+          ) : result ? (
+            <div className="grid gap-6 md:grid-cols-2">
+              <ScanFrame src={imagePreview} inset={portraitInset} />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="mr-auto text-sm font-semibold text-ink">Extracted details</h3>
+                  <Badge tone="accent">
+                    <FileText className="size-3" /> {result.data.document_type}
+                  </Badge>
+                  <Badge tone="neutral">
+                    <Globe className="size-3" /> {result.data.issuing_country}
+                  </Badge>
+                  {isExpired && (
+                    <Badge tone="danger" dot>
+                      Expired
+                    </Badge>
+                  )}
                 </div>
-              )}
-              
-              {!isProcessing && !result && (
-                <div className="relative z-10 flex flex-col items-center text-white bg-slate-900/60 px-6 py-3 rounded-full backdrop-blur-md">
-                  <Upload className="w-6 h-6 mb-2" />
-                  <span className="font-medium">Click to change image</span>
+                <div className="mt-2 divide-y divide-line">
+                  <FieldBadge label="Full name" value={result.data.full_name} icon={<User />} />
+                  <FieldBadge label="Date of birth" value={result.data.dob} icon={<Calendar />} />
+                  <FieldBadge label="Document number" value={result.data.document_number} icon={<Hash />} />
+                  <FieldBadge label="Expiry date" value={result.data.expiry_date} icon={<Calendar />} />
+                  <FieldBadge label="Issuing country" value={result.data.issuing_country} icon={<Globe />} />
                 </div>
-              )}
-            </>
+                <div className="mt-4 rounded-lg border border-line bg-surface-2/50 p-3">
+                  <div className="mb-2 flex items-center justify-between text-sm">
+                    <span className="text-ink-muted">OCR confidence</span>
+                    <span className="tabular font-mono text-ink">{confidence}%</span>
+                  </div>
+                  <ProgressBar value={confidence} tone={confTone} label="OCR confidence" />
+                </div>
+              </div>
+            </div>
           ) : (
-            <div className="flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mb-4">
-                <Camera className="w-8 h-8 text-indigo-400" />
-              </div>
-              <p className="text-lg font-medium text-white mb-2">Drag & drop your ID here</p>
-              <p className="text-slate-400 text-sm">or click to browse files</p>
-            </div>
+            <ScanFrame src={imagePreview} processing={isProcessing} />
+          )}
+        </CardBody>
+      </Card>
+
+      {error && <Alert tone="danger">{error}</Alert>}
+
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          {imagePreview && (
+            <Button variant="secondary" icon={<RefreshCw className="size-4" />} disabled={isProcessing} onClick={() => fileInputRef.current?.click()}>
+              Choose another file
+            </Button>
           )}
         </div>
-
-        {error && (
-          <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-4 rounded-lg">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            <p className="text-sm">{error}</p>
-          </div>
-        )}
-
-        <button
-          onClick={(e) => { e.stopPropagation(); handleProcessDocument(); }}
-          disabled={!imagePreview || isProcessing || !!result}
-          className="mt-2 w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
-        >
-          {isProcessing ? 'Processing...' : 'Process Document'}
-        </button>
-      </div>
-
-      {/* RIGHT COLUMN: Results */}
-      {result && (
-        <div className="flex flex-col gap-6 animate-fade-up">
-          <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-            <h3 className="text-xl font-bold text-white mb-6">Extraction Results</h3>
-            
-            <div className="flex items-center gap-6 mb-8 pb-6 border-b border-slate-700">
-              <div className="w-24 h-24 rounded-full border-4 border-indigo-500/30 overflow-hidden flex-shrink-0 bg-slate-900 flex items-center justify-center relative group">
-                {result.portrait_base64 ? (
-                  <div className="w-full h-full bg-slate-700 flex items-center justify-center">
-                    {/*<User className="w-10 h-10 text-slate-400" />*/}
-                    <img src={`data:image/jpeg;base64,${result.portrait_base64}`} alt="Portrait" className="w-full h-full object-cover" /> 
-                  </div>
-                ) : (
-                  <span className="text-xs text-slate-500 text-center px-2">No face detected</span>
-                )}
-                <div className="absolute inset-0 shadow-[inset_0_0_20px_rgba(99,102,241,0.5)] pointer-events-none rounded-full" />
-              </div>
-              
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-slate-400 mb-1">Document Type</p>
-                    <div className="inline-flex items-center px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-medium text-sm">
-                      <FileText className="w-4 h-4 mr-2" />
-                      {result.data.document_type}
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <p className="text-xs text-slate-400 mb-1">Confidence</p>
-                    <ConfidenceDial score={result.data.confidence_score * 100} size={56} />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FieldBadge label="Full Name" value={result.data.full_name} icon={<User className="w-4 h-4" />} />
-              <FieldBadge label="Date of Birth" value={result.data.dob} icon={<Calendar className="w-4 h-4" />} />
-              <FieldBadge label="Document Number" value={result.data.document_number} icon={<Hash className="w-4 h-4" />} />
-              <FieldBadge label="Expiry Date" value={result.data.expiry_date} icon={<Calendar className="w-4 h-4" />} />
-              <FieldBadge label="Issuing Country" value={result.data.issuing_country} icon={<Globe className="w-4 h-4" />} />
-            </div>
-          </div>
-
-          <button
-            onClick={() => { if (selectedFile) onComplete(result.data, result.portrait_base64, selectedFile);}}
-            className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] flex items-center justify-center gap-2"
+        {result ? (
+          <Button
+            iconRight={<ArrowRight className="size-4" />}
+            onClick={() => {
+              if (selectedFile) onComplete(result.data, result.portrait_base64, selectedFile);
+            }}
           >
-            Continue to Selfie Verification <span className="text-xl">→</span>
-          </button>
-        </div>
-      )}
+            Continue to selfie
+          </Button>
+        ) : (
+          <Button loading={isProcessing} disabled={!imagePreview} onClick={handleProcessDocument}>
+            {isProcessing ? 'Processing' : 'Process document'}
+          </Button>
+        )}
+      </div>
     </div>
   );
 };

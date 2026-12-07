@@ -11,19 +11,19 @@ const chip = (v: unknown): string => {
 };
 
 export const AuditTimeline: React.FC<{ events: AuditEvent[] }> = ({ events }) => (
-  <ol className="relative border-l border-slate-700 ml-2 space-y-4">
+  <ol className="relative ml-1.5 space-y-5 border-l border-line">
     {events.map((e) => (
-      <li key={e.id} className="ml-4">
-        <span className="absolute -left-[5px] mt-1.5 w-2.5 h-2.5 rounded-full bg-indigo-500" />
-        <div className="flex items-baseline gap-3">
-          <span className="text-sm font-medium text-white">{pretty(e.event_type)}</span>
-          <time className="text-xs text-slate-500">{new Date(e.created_at).toLocaleTimeString()}</time>
+      <li key={e.id} className="relative pl-5">
+        <span aria-hidden className="absolute -left-[4.5px] top-1.5 size-2 rounded-full bg-accent ring-4 ring-surface" />
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-sm font-medium text-ink">{pretty(e.event_type)}</span>
+          <time className="tabular shrink-0 font-mono text-xs text-ink-faint">{new Date(e.created_at).toLocaleTimeString()}</time>
         </div>
         {e.detail && Object.keys(e.detail).length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-1.5">
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
             {Object.entries(e.detail).map(([k, v]) => (
-              <span key={k} className="text-xs px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300">
-                <span className="text-slate-500">{k}:</span> {chip(v)}
+              <span key={k} className="max-w-full truncate rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                <span className="text-ink-faint">{k}</span> {chip(v)}
               </span>
             ))}
           </div>

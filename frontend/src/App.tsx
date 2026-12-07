@@ -18,6 +18,7 @@ function App() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [docData, setDocData] = useState<ExtractedDocumentData | null>(null);
   const [idFile, setIdFile] = useState<File | null>(null);
+  const [portrait, setPortrait] = useState<string | null>(null);
   const [phase, setPhase] = useState<'landing' | 'verify'>('landing');
   const [refreshKey, setRefreshKey] = useState(0);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -52,7 +53,8 @@ function App() {
       );
   }, []);
 
-  const handleDocumentComplete = (data: ExtractedDocumentData, _portrait: string | null, file: File) => {
+  const handleDocumentComplete = (data: ExtractedDocumentData, portraitB64: string | null, file: File) => {
+    setPortrait(portraitB64);
     setDocData(data);
     setIdFile(file);
     goTo('selfie');
@@ -64,6 +66,7 @@ function App() {
     setRefreshKey((k) => k + 1);
     setDocData(null);
     setIdFile(null);
+    setPortrait(null);
     void startNewSession();
   };
 
@@ -72,7 +75,7 @@ function App() {
       case 'document':
         return <DocumentStep sessionId={sessionId} onComplete={handleDocumentComplete} />;
       case 'selfie':
-        return <SelfieStep idFile={idFile} sessionId={sessionId} onComplete={() => goTo('voice')} />;
+        return <SelfieStep idFile={idFile} portrait={portrait} sessionId={sessionId} onComplete={() => goTo('voice')} />;
       case 'voice':
         return <VoiceStep sessionId={sessionId} onComplete={() => goTo('call')} />;
       case 'call':
