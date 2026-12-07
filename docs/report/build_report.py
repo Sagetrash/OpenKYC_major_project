@@ -86,17 +86,27 @@ def set_section_page_numbering(section, fmt: str = "decimal", start: int | None 
     section._sectPr.append(pgNumType)
 
 
-def add_toc_field(paragraph) -> None:
-    run = paragraph.add_run()
-    run.font.name = BODY_FONT
-    run.font.size = Pt(12)
-    fld1 = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
-    instr = parse_xml(r'<w:instrText %s xml:space="preserve"> TOC \o "1-3" \h \z \u </w:instrText>' % nsdecls("w"))
-    fld2 = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
-    t = OxmlElement("w:t")
-    t.text = "[Right-click and select 'Update Field' in Word or LibreOffice to populate page numbers]"
-    fld3 = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
-    run._r.extend([fld1, instr, fld2, t, fld3])
+def add_toc_entries(doc: docx.Document, entries: list[tuple[str, int, str]]) -> None:
+    """Render populated TOC entries (title, level, page_label) with dot leaders/right tab."""
+    if not entries:
+        p = doc.add_paragraph()
+        p.add_run("...")
+        return
+    for title, level, pg in entries:
+        p = doc.add_paragraph()
+        p.paragraph_format.left_indent = Inches(0.25 * (level - 1))
+        p.paragraph_format.space_before = Pt(2 if level == 1 else 0)
+        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.line_spacing = 1.25
+        p.paragraph_format.tab_stops.add_tab_stop(Inches(5.7), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT, docx.enum.text.WD_TAB_LEADER.DOTS)
+        r1 = p.add_run(title)
+        r1.font.name = BODY_FONT
+        r1.font.size = Pt(11.5 if level == 1 else 10.5)
+        r1.bold = (level == 1)
+        r2 = p.add_run(f"\t{pg}")
+        r2.font.name = BODY_FONT
+        r2.font.size = Pt(11.5 if level == 1 else 10.5)
+        r2.bold = (level == 1)
 
 
 # --------------------------------------------------------------------------- LaTeX-to-Unicode math
@@ -407,7 +417,7 @@ def add_code_block(doc: docx.Document, lines: list[str]) -> None:
 
 
 # --------------------------------------------------------------------------- Front matter builder
-def build_front_matter(doc: docx.Document) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str]] | None = None) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """Build title page, declaration, certificate, acknowledgement, abstract, TOC, lists."""
     sec0 = doc.sections[0]
     set_section_page_numbering(sec0, fmt="lowerRoman", start=1)
@@ -524,9 +534,7 @@ def build_front_matter(doc: docx.Document) -> tuple[list[tuple[str, str]], list[
 
     # --- 6. Table of Contents ---
     sec_heading("TABLE OF CONTENTS")
-    p_toc = doc.add_paragraph()
-    p_toc.paragraph_format.space_after = Pt(12)
-    add_toc_field(p_toc)
+    add_toc_entries(doc, toc_entries or [])
 
     return [], []
 
@@ -733,10 +741,53 @@ def add_front_lists(doc: docx.Document) -> None:
     add_table(doc, parse_md_table(abbr_lines))
 
 
-def main() -> None:
+def collect_headings() -> list[tuple[str, int]]:
+    """Collect (title, level) from front matter and chapters 1..8."""
+    headings: list[tuple[str, int]] = [
+        ("DECLARATION", 1),
+        ("CERTIFICATE", 1),
+        ("ACKNOWLEDGEMENT", 1),
+        ("ABSTRACT", 1),
+        ("LIST OF FIGURES", 1),
+        ("LIST OF TABLES", 1),
+        ("LIST OF ABBREVIATIONS", 1),
+    ]
+    for fname in ("01_introduction.md", "02_literature_review.md", "03_system_design.md",
+                  "04_implementation.md", "05_testing_results.md", "06_conclusion.md",
+                  "07_references.md", "08_appendices.md"):
+        for ln in (CONTENT_DIR / fname).read_text(encoding="utf-8").splitlines():
+            s = ln.strip()
+            if s.startswith("# "):
+                headings.append((s[2:].strip(), 1))
+            elif s.startswith("## "):
+                headings.append((s[3:].strip(), 2))
+    return headings
+
+
+def extract_toc_entries(pdf_path: Path) -> list[tuple[str, int, str]]:
+    import subprocess
+    txt = subprocess.check_output(["pdftotext", str(pdf_path), "-"]).decode("utf-8", errors="ignore")
+    pages = txt.split("\x0c")
+    headings = collect_headings()
+    entries: list[tuple[str, int, str]] = []
+    search_start = 1  # 0-based page index (skip title page)
+    for title, lvl in headings:
+        found_label = ""
+        for p_idx in range(search_start, len(pages)):
+            lines = [l.strip() for l in pages[p_idx].splitlines() if l.strip()]
+            if any(title in l for l in lines):
+                # Footer page number is the last non-empty line on the page
+                found_label = lines[-1] if lines else str(p_idx + 1)
+                search_start = p_idx
+                break
+        entries.append((title, lvl, found_label))
+    return entries
+
+
+def build_docx(toc_entries: list[tuple[str, int, str]] | None = None) -> None:
     doc = docx.Document()
     configure_document(doc)
-    build_front_matter(doc)
+    build_front_matter(doc, toc_entries)
     add_front_lists(doc)
 
     # New section for Chapter 1 onwards: Arabic page numbering starting at 1
@@ -769,6 +820,31 @@ def main() -> None:
 
     doc.save(OUT_DOCX)
     print(f"Saved {OUT_DOCX}")
+
+
+def main() -> None:
+    import subprocess
+    # Pass 1: build with placeholder TOC, convert to PDF, extract page numbers
+    build_docx([])
+    subprocess.run([
+        "soffice", "-env:UserInstallation=file:///tmp/lo_profile", "--headless",
+        "--convert-to", "pdf", "--outdir", str(ROOT), str(OUT_DOCX),
+    ], check=True)
+    pdf_path = ROOT / "OpenKYC_Major_Project_Report.pdf"
+    entries = extract_toc_entries(pdf_path)
+    # Pass 2: rebuild with populated TOC (run twice so TOC pagination shift stabilizes)
+    build_docx(entries)
+    subprocess.run([
+        "soffice", "-env:UserInstallation=file:///tmp/lo_profile", "--headless",
+        "--convert-to", "pdf", "--outdir", str(ROOT), str(OUT_DOCX),
+    ], check=True)
+    entries = extract_toc_entries(pdf_path)
+    build_docx(entries)
+    subprocess.run([
+        "soffice", "-env:UserInstallation=file:///tmp/lo_profile", "--headless",
+        "--convert-to", "pdf", "--outdir", str(ROOT), str(OUT_DOCX),
+    ], check=True)
+    print(f"Final PDF ready: {pdf_path} ({len(entries)} TOC entries)")
 
 
 if __name__ == "__main__":
