@@ -37,9 +37,8 @@
 | Table 3.3 | REST API endpoints | Chapter 3 |
 | Table 3.4 | Privacy and security measures | Chapter 3 |
 | Table 4.1 | Tools and technologies | Chapter 4 |
-| Table 4.2 | Hardware requirements | Chapter 4 |
-| Table 4.3 | Software requirements | Chapter 4 |
-| Table 5.1 | Automated back-end test cases (41 tests passing) | Chapter 5 |
+| Table 4.2 | Hardware and software requirements | Chapter 4 |
+| Table 5.1 | Automated back-end test suite summary (41 tests passing) | Chapter 5 |
 | Table 5.2 | Manual end-to-end test scenarios | Chapter 5 |
 | Table 5.3 | Planned biometric error-rate evaluation on public datasets | Chapter 5 |
 | Table 6.1 | Achievements against project objectives | Chapter 6 |

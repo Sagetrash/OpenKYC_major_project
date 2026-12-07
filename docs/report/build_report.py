@@ -23,8 +23,8 @@ MONO_FONT = "Courier New"
 INK = RGBColor(0x11, 0x11, 0x11)
 MUTED = RGBColor(0x55, 0x55, 0x55)
 
-MAX_FIG_W_IN = 4.8
-MAX_FIG_H_IN = 4.6
+MAX_FIG_W_IN = 4.6
+MAX_FIG_H_IN = 4.1
 
 
 # --------------------------------------------------------------------------- XML helpers
@@ -362,6 +362,45 @@ def add_figure_or_placeholder(doc: docx.Document, alt: str, rel_path: str) -> No
     add_caption(doc, alt, space_before=4, space_after=10)
 
 
+def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None:
+    """Render a 2-column grid of screenshots or placeholders."""
+    rows_cnt = (len(imgs) + 1) // 2
+    tbl = doc.add_table(rows=rows_cnt, cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for idx, (alt, rel_path) in enumerate(imgs):
+        r_i, c_i = divmod(idx, 2)
+        cell = tbl.cell(r_i, c_i)
+        cell.width = Inches(2.75)
+        set_cell_margins(cell, top=60, bottom=60, left=60, right=60)
+        clean_rel = rel_path.lstrip("./")
+        if clean_rel.startswith("../"):
+            clean_rel = clean_rel[3:]
+        cand = ROOT / clean_rel
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(2)
+        if cand.exists():
+            p.add_run().add_picture(str(cand), width=Inches(2.5))
+        else:
+            set_cell_shading(cell, "F4F5F7")
+            r = p.add_run(f"[Screenshot Placeholder]\n{clean_rel}")
+            r.font.name = BODY_FONT
+            r.font.size = Pt(9.0)
+            r.italic = True
+            r.font.color.rgb = MUTED
+        p_cap = cell.add_paragraph()
+        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_cap.paragraph_format.space_before = Pt(2)
+        p_cap.paragraph_format.space_after = Pt(4)
+        p_cap.paragraph_format.line_spacing = 1.05
+        rc = p_cap.add_run(alt.replace("`", ""))
+        rc.font.name = CAPTION_FONT
+        rc.font.size = Pt(9.0)
+        rc.bold = True
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_after = Pt(4)
+
+
 def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = None) -> None:
     if caption:
         p = doc.add_paragraph()
@@ -613,10 +652,21 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
             i += 1
             continue
 
-        # Image ![alt](path)
+        # Image(s) ![alt](path) — render consecutive screenshot placeholders in a 2-column grid
         m_img = re.match(r"^!\[(.*?)\]\((.*?)\)$", stripped)
         if m_img:
-            add_figure_or_placeholder(doc, m_img.group(1), m_img.group(2))
+            imgs = [(m_img.group(1), m_img.group(2))]
+            while i + 1 < n:
+                m_nxt = re.match(r"^!\[(.*?)\]\((.*?)\)$", lines[i + 1].strip())
+                if m_nxt and "screenshots/" in m_nxt.group(2) and "screenshots/" in imgs[0][1]:
+                    imgs.append((m_nxt.group(1), m_nxt.group(2)))
+                    i += 1
+                else:
+                    break
+            if len(imgs) > 1:
+                add_screenshot_grid(doc, imgs)
+            else:
+                add_figure_or_placeholder(doc, imgs[0][0], imgs[0][1])
             i += 1
             continue
 
