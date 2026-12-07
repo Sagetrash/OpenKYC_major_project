@@ -1,7 +1,10 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import type { ExtractedDocumentData } from '../types';
 
 interface CallStepProps {
+  sessionId: string | null;
+  docData: ExtractedDocumentData | null;
   onComplete: () => void;
 }
 

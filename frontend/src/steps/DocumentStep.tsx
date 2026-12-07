@@ -1,15 +1,17 @@
 import React, { useState, useRef } from 'react';
 import type { DocumentUploadResponse, ExtractedDocumentData } from '../types';
+import { apiUrl } from '../lib/api';
 import { Camera, Upload, AlertCircle, FileText, Calendar, Hash, Globe, User } from 'lucide-react';
 import { FieldBadge } from '../components/FieldBadge';
 import { ConfidenceDial } from '../components/ConfidenceDial';
 import clsx from 'clsx';
 
 interface DocumentStepProps {
+  sessionId: string | null;
   onComplete: (data: ExtractedDocumentData, portrait: string | null, file: File) => void;
 }
 
-export const DocumentStep: React.FC<DocumentStepProps> = ({ onComplete }) => {
+export const DocumentStep: React.FC<DocumentStepProps> = ({ sessionId, onComplete }) => {
   const [dragOver, setDragOver] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -63,12 +65,12 @@ export const DocumentStep: React.FC<DocumentStepProps> = ({ onComplete }) => {
     
     setIsProcessing(true);
     setError(null);
-    // TODO: Replace mock with actual fetch() call to POST /api/v1/documents/upload
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
+      if (sessionId) formData.append('session_id', sessionId);
       
-      const response = await fetch('/api/v1/documents/upload', {
+      const response = await fetch(apiUrl('/api/v1/documents/upload'), {
         method: 'POST',
         body: formData,
       });

@@ -7,18 +7,47 @@ from pydantic import BaseModel
 
 load_dotenv()
 
+
+def _csv_env(name: str, default: str) -> list[str]:
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+def _normalize_db_url(url: str) -> str:
+    """Managed Postgres providers (Neon, Supabase, Render) hand out postgres:// URLs.
+    SQLAlchemy needs the explicit psycopg (v3) driver prefix."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
 class Settings(BaseModel):
-    PROJECT_NAME: str = "KYC BACKEND"
-    API_V1_STR: str = "api/v1"
-    FACE_REC_THRESHOLD:float = 0.2
-    VOICE_REC_THRESHOLD:float = 0.65
-    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY","")
+    PROJECT_NAME: str = "OpenKYC Backend"
+    API_V1_STR: str = "/api/v1"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+
+    # --- Biometric thresholds (raw cosine similarity) ---
+    FACE_REC_THRESHOLD: float = float(os.getenv("FACE_REC_THRESHOLD", "0.2"))
+    VOICE_REC_THRESHOLD: float = float(os.getenv("VOICE_REC_THRESHOLD", "0.65"))
+
+    # --- Gemini ---
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     OCR_MODEL_NAME: str = os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite")
-    ASSETS_DIR:Path = Path(__file__).parent.parent / "assets"
-    CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:5173",
-    ]
+    CALL_MODEL_NAME: str = os.getenv("CALL_MODEL_NAME", os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite"))
+
+    # --- Persistence ---
+    # Local dev: SQLite file. Production: managed Postgres (e.g. Neon) via DATABASE_URL.
+    DATABASE_URL: str = _normalize_db_url(os.getenv("DATABASE_URL", "sqlite:///./openkyc.db"))
+
+    # --- Paths ---
+    ASSETS_DIR: Path = Path(__file__).parent.parent / "assets"
+
+    # --- CORS (comma-separated in env, e.g. "https://openkyc.vercel.app") ---
+    CORS_ORIGINS: list[str] = _csv_env(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+    )
+
 
 settings = Settings()

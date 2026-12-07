@@ -3,6 +3,7 @@ import { ShieldCheck, RotateCcw } from 'lucide-react';
 import { ConfidenceDial } from '../components/ConfidenceDial';
 
 interface ResultStepProps {
+  sessionId: string | null;
   onReset: () => void;
 }
 

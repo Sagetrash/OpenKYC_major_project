@@ -1,13 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { FaceVerifyResponse } from '../types';
+import { apiUrl } from '../lib/api';
 import { Camera, AlertCircle, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 
 interface SelfieStepProps {
   idFile: File | null;
+  sessionId: string | null;
   onComplete: (score: number) => void;
 }
 
-export const SelfieStep: React.FC<SelfieStepProps> = ({ idFile, onComplete }) => {
+export const SelfieStep: React.FC<SelfieStepProps> = ({ idFile, sessionId, onComplete }) => {
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [selfieFile, setSelfieFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -101,7 +103,8 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({ idFile, onComplete }) =>
       const fd = new FormData();
       fd.append('id_file', idFile);
       fd.append('selfie_file', selfieFile);
-      const res = await fetch('/api/v1/face/verify', { method: 'POST', body: fd });
+      if (sessionId) fd.append('session_id', sessionId);
+      const res = await fetch(apiUrl('/api/v1/face/verify'), { method: 'POST', body: fd });
       if (!res.ok) {
         const errData = await res.json().catch(() => null);
         throw new Error(errData?.detail || 'Verification failed.');

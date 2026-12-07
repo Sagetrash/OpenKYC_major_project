@@ -112,17 +112,35 @@ def embed_from_bytes(audio_bytes: bytes) -> tuple[np.ndarray | None, str | None]
     return emb, None
 
 
-def verify_voices(enroll_bytes: bytes, verify_bytes: bytes) -> VoiceVerifyResponse:
+def verify_voices_with_embedding(
+    enroll_bytes: bytes, verify_bytes: bytes
+) -> tuple[VoiceVerifyResponse, np.ndarray | None]:
+    """Like verify_voices, but also returns the enrollment embedding so the
+    caller can keep it for continuous speaker checks during the AI call."""
     enroll_emb, enroll_err = embed_from_bytes(enroll_bytes)
     verify_emb, verify_err = embed_from_bytes(verify_bytes)
     response = VoiceVerifyResponse(match=None, similarity=0.0, error=None)
     if enroll_emb is None:
         response.error = enroll_err
-        return response
+        return response, None
     if verify_emb is None:
         response.error = verify_err
-        return response
+        return response, enroll_emb
     sim = float(np.dot(enroll_emb, verify_emb))  # both L2-normalized
     response.match = sim >= settings.VOICE_REC_THRESHOLD
     response.similarity = sim
-    return response
+    return response, enroll_emb
+
+
+def verify_voices(enroll_bytes: bytes, verify_bytes: bytes) -> VoiceVerifyResponse:
+    return verify_voices_with_embedding(enroll_bytes, verify_bytes)[0]
+
+
+def similarity_to_embedding(audio_bytes: bytes, reference: np.ndarray) -> tuple[float | None, str | None]:
+    """Cosine similarity between a new clip and a stored (L2-normalized) embedding."""
+    emb, err = embed_from_bytes(audio_bytes)
+    if emb is None:
+        return None, err
+    ref = np.asarray(reference, dtype=np.float32).reshape(-1)
+    ref = ref / max(float(np.linalg.norm(ref)), 1e-10)
+    return float(np.dot(emb, ref)), None
