@@ -170,7 +170,7 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({ idFile, portrait, sessio
                 </figure>
                 <figure className="space-y-2">
                   <div className="aspect-[3/4] overflow-hidden rounded-xl border border-line bg-canvas">
-                    {preview && <img src={preview} alt="Live selfie" className="h-full w-full object-cover" />}
+                    {preview && <img src={preview} alt="Live selfie" className="h-full w-full -scale-x-100 object-cover" />}
                   </div>
                   <figcaption className="text-center text-xs text-ink-muted">Live selfie</figcaption>
                 </figure>
@@ -187,7 +187,7 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({ idFile, portrait, sessio
           ) : (
             <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-canvas">
               {preview ? (
-                <img src={preview} alt="Captured selfie" className="h-full w-full object-cover" />
+                <img src={preview} alt="Captured selfie" className="h-full w-full -scale-x-100 object-cover" />
               ) : isCameraOn ? (
                 <video ref={videoRef} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
               ) : (
