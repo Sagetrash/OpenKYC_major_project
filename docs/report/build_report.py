@@ -1,0 +1,775 @@
+"""Build OpenKYC_Major_Project_Report.docx from markdown chapters in docs/report/content/."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import docx
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Inches, Mm, Pt, RGBColor
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+CONTENT_DIR = ROOT / "content"
+FIGURES_DIR = ROOT / "figures"
+OUT_DOCX = ROOT / "OpenKYC_Major_Project_Report.docx"
+
+BODY_FONT = "Times New Roman"
+CAPTION_FONT = "Garamond"
+MONO_FONT = "Courier New"
+INK = RGBColor(0x11, 0x11, 0x11)
+MUTED = RGBColor(0x55, 0x55, 0x55)
+
+MAX_FIG_W_IN = 5.4
+MAX_FIG_H_IN = 6.5
+
+
+# --------------------------------------------------------------------------- XML helpers
+def set_cell_shading(cell, fill_hex: str) -> None:
+    shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
+    cell._tc.get_or_add_tcPr().append(shading)
+
+
+def set_cell_margins(cell, top=80, bottom=80, left=110, right=110) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcMar = OxmlElement("w:tcMar")
+    for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), str(val))
+        node.set(qn("w:type"), "dxa")
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+
+def set_table_borders(table, color="BFBFBF", sz="4") -> None:
+    tblPr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:bottom w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:insideH w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
+        f'<w:left w:val="none"/><w:right w:val="none"/><w:insideV w:val="none"/>'
+        f"</w:tblBorders>"
+    )
+    tblPr.append(borders)
+
+
+def prevent_row_split(row) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    trPr.append(OxmlElement("w:cantSplit"))
+
+
+def repeat_header_row(row) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    trPr.append(OxmlElement("w:tblHeader"))
+
+
+def add_page_number_field(paragraph, fmt: str = "decimal") -> None:
+    run = paragraph.add_run()
+    run.font.name = BODY_FONT
+    run.font.size = Pt(11)
+    fld1 = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
+    instr = parse_xml(r'<w:instrText %s xml:space="preserve"> PAGE </w:instrText>' % nsdecls("w"))
+    fld2 = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
+    fld3 = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
+    run._r.extend([fld1, instr, fld2, fld3])
+
+
+def set_section_page_numbering(section, fmt: str = "decimal", start: int | None = None) -> None:
+    pgNumType = OxmlElement("w:pgNumType")
+    pgNumType.set(qn("w:fmt"), fmt)
+    if start is not None:
+        pgNumType.set(qn("w:start"), str(start))
+    section._sectPr.append(pgNumType)
+
+
+def add_toc_field(paragraph) -> None:
+    run = paragraph.add_run()
+    run.font.name = BODY_FONT
+    run.font.size = Pt(12)
+    fld1 = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
+    instr = parse_xml(r'<w:instrText %s xml:space="preserve"> TOC \o "1-3" \h \z \u </w:instrText>' % nsdecls("w"))
+    fld2 = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
+    t = OxmlElement("w:t")
+    t.text = "[Right-click and select 'Update Field' in Word or LibreOffice to populate page numbers]"
+    fld3 = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
+    run._r.extend([fld1, instr, fld2, t, fld3])
+
+
+# --------------------------------------------------------------------------- LaTeX-to-Unicode math
+_LATEX_REPLACEMENTS = [
+    (r"\\!", ""),
+    (r"\\,", " "),
+    (r"\\;", " "),
+    (r"\\quad", "    "),
+    (r"\\qquad", "      "),
+    (r"\\cdot", "·"),
+    (r"\\times", "×"),
+    (r"\\le", "≤"),
+    (r"\\ge", "≥"),
+    (r"\\approx", "≈"),
+    (r"\\in", "∈"),
+    (r"\\emptyset", "∅"),
+    (r"\\sum", "Σ"),
+    (r"\\tau", "τ"),
+    (r"\\cos", "cos"),
+    (r"\\ln", "ln"),
+    (r"\\max", "max"),
+    (r"\\min", "min"),
+    (r"\\mathrm\{clamp\}", "clamp"),
+    (r"\\mathrm\{([^}]*)\}", r"\1"),
+    (r"\\text\{([^}]*)\}", r"\1"),
+    (r"\\mathbf\{([^}]*)\}", r"\1"),
+    (r"\\hat\{\\mathbf\s*([^}]*)\}", r"\1̂"),
+    (r"\\hat\{([^}]*)\}", r"\1̂"),
+    (r"\\tilde\s*([a-zA-Z])", r"\1̃"),
+    (r"\\bar\s*([a-zA-Z])", r"\1̄"),
+    (r"\\hat\s*([a-zA-Z])", r"\1̂"),
+    (r"\\lVert\s*([^\\]*?)\\rVert", r"‖\1‖"),
+    (r"\\mathbb\{R\}\^d", "ℝᵈ"),
+    (r"\\mathbb\{R\}\^\{([^}]*)\}", r"ℝ^(\1)"),
+    (r"\\mathbb\{R\}", "ℝ"),
+    (r"\\dots", "…"),
+    (r"\\Big\(", "("),
+    (r"\\Big\)", ")"),
+    (r"\\big\(", "("),
+    (r"\\big\)", ")"),
+    (r"\\left", ""),
+    (r"\\right", ""),
+    (r"\\\[", ""),
+    (r"\\\]", ""),
+    (r"\\dfrac\{([^}]*)\}\{([^}]*)\}", r"(\1) / (\2)"),
+    (r"\\frac\{([^}]*)\}\{([^}]*)\}", r"(\1) / (\2)"),
+]
+
+
+def clean_math(expr: str) -> str:
+    s = expr.strip()
+    for pat, rep in _LATEX_REPLACEMENTS:
+        s = re.sub(pat, rep, s)
+    s = re.sub(r"_\{([^}]*)\}", r"_\1", s)
+    s = re.sub(r"\^\{([^}]*)\}", r"^\1", s)
+    s = s.replace("{", "").replace("}", "")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def render_display_math(doc: docx.Document, raw: str) -> None:
+    s = raw.strip().strip("$").strip()
+    if "\\begin{cases}" in s:
+        # Handle multiple equations on one line before \begin{cases} (e.g. "s_doc = ..., s_call = \begin{cases}...")
+        m_cases = re.search(r"([A-Za-z_\\{}]+)\s*=\s*\\begin\{cases\}(.*)\\end\{cases\}", s, flags=re.S)
+        if m_cases:
+            before = s[:m_cases.start()].strip().rstrip(",").strip()
+            if before:
+                render_display_math(doc, before)
+            lhs = clean_math(m_cases.group(1))
+            inner = m_cases.group(2)
+        else:
+            lhs = clean_math(s.split("=")[0].strip()) if "=" in s else ""
+            inner = re.sub(r".*\\begin\{cases\}(.*)\\end\{cases\}.*", r"\1", s, flags=re.S)
+        cases = [c.strip() for c in inner.split(r"\\") if c.strip()]
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(6)
+        p.paragraph_format.space_after = Pt(6)
+        p.paragraph_format.line_spacing = 1.25
+        for idx, c in enumerate(cases):
+            parts = [clean_math(x) for x in c.split("&")]
+            line = "   if   ".join(parts) if len(parts) == 2 else clean_math(c)
+            prefix = f"{lhs} = " if idx == 0 and lhs else (" " * (len(lhs) + 3) if lhs else "")
+            r = p.add_run(prefix + line + ("\n" if idx < len(cases) - 1 else ""))
+            r.font.name = BODY_FONT
+            r.font.size = Pt(11.5)
+            r.italic = True
+        return
+
+    # Comma-separated equations on one line -> split nicely
+    cleaned = clean_math(s)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.25
+    r = p.add_run(cleaned)
+    r.font.name = BODY_FONT
+    r.font.size = Pt(11.5)
+    r.italic = True
+
+
+# --------------------------------------------------------------------------- Inline formatting
+_INLINE_TOKEN_RE = re.compile(
+    r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\$[^$]+\$)"
+)
+
+
+def add_formatted_runs(p, text: str, base_size: float = 12.0, base_italic: bool = False,
+                       base_bold: bool = False, font_name: str = BODY_FONT) -> None:
+    pos = 0
+    for m in _INLINE_TOKEN_RE.finditer(text):
+        if m.start() > pos:
+            r = p.add_run(text[pos:m.start()])
+            r.font.name = font_name
+            r.font.size = Pt(base_size)
+            r.italic = base_italic
+            r.bold = base_bold
+        tok = m.group(0)
+        if tok.startswith("**") and tok.endswith("**"):
+            r = p.add_run(tok[2:-2])
+            r.font.name = font_name
+            r.font.size = Pt(base_size)
+            r.bold = True
+            r.italic = base_italic
+        elif tok.startswith("*") and tok.endswith("*"):
+            r = p.add_run(tok[1:-1])
+            r.font.name = font_name
+            r.font.size = Pt(base_size)
+            r.italic = True
+            r.bold = base_bold
+        elif tok.startswith("`") and tok.endswith("`"):
+            r = p.add_run(tok[1:-1])
+            r.font.name = MONO_FONT
+            r.font.size = Pt(max(9.0, base_size - 1.5))
+            r.bold = base_bold
+        elif tok.startswith("$") and tok.endswith("$"):
+            r = p.add_run(clean_math(tok[1:-1]))
+            r.font.name = font_name
+            r.font.size = Pt(base_size)
+            r.italic = True
+            r.bold = base_bold
+        pos = m.end()
+    if pos < len(text):
+        r = p.add_run(text[pos:])
+        r.font.name = font_name
+        r.font.size = Pt(base_size)
+        r.italic = base_italic
+        r.bold = base_bold
+
+
+# --------------------------------------------------------------------------- Styles setup
+def configure_document(doc: docx.Document) -> None:
+    sec = doc.sections[0]
+    sec.page_width = Mm(210)
+    sec.page_height = Mm(297)
+    sec.top_margin = Inches(1.0)
+    sec.bottom_margin = Inches(1.0)
+    sec.left_margin = Inches(1.5)
+    sec.right_margin = Inches(1.0)
+    sec.different_first_page_header_footer = True
+
+    normal = doc.styles["Normal"]
+    normal.font.name = BODY_FONT
+    normal.font.size = Pt(12)
+    normal.font.color.rgb = INK
+    normal.paragraph_format.line_spacing = 1.5
+    normal.paragraph_format.space_after = Pt(6)
+
+    for lvl, sz, before in ((1, 18, 0), (2, 16, 12), (3, 14, 12), (4, 12, 12)):
+        st = doc.styles[f"Heading {lvl}"]
+        st.font.name = BODY_FONT
+        st.font.size = Pt(sz)
+        st.font.bold = True
+        st.font.color.rgb = INK
+        st.paragraph_format.space_before = Pt(before)
+        st.paragraph_format.space_after = Pt(6)
+        st.paragraph_format.line_spacing = 1.25
+        st.paragraph_format.keep_with_next = True
+
+
+def add_body_paragraph(doc: docx.Document, text: str, italic: bool = False,
+                       align=WD_ALIGN_PARAGRAPH.JUSTIFY) -> None:
+    p = doc.add_paragraph()
+    p.alignment = align
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_after = Pt(6)
+    add_formatted_runs(p, text, base_size=12.0, base_italic=italic)
+
+
+def add_caption(doc: docx.Document, text: str, space_before: float = 4, space_after: float = 8) -> None:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(space_before)
+    p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.line_spacing = 1.15
+    clean = text.replace("`", "")
+    r = p.add_run(clean)
+    r.font.name = CAPTION_FONT
+    r.font.size = Pt(10)
+    r.bold = True
+    r.font.color.rgb = INK
+
+
+def add_figure_or_placeholder(doc: docx.Document, alt: str, rel_path: str) -> None:
+    # Resolve relative to docs/report/content/ or docs/report/
+    clean_rel = rel_path.lstrip("./")
+    if clean_rel.startswith("../"):
+        clean_rel = clean_rel[3:]
+    cand = ROOT / clean_rel
+    if cand.exists():
+        with Image.open(cand) as im:
+            w_px, h_px = im.size
+        aspect = h_px / w_px
+        w_in = MAX_FIG_W_IN
+        h_in = w_in * aspect
+        if h_in > MAX_FIG_H_IN:
+            h_in = MAX_FIG_H_IN
+            w_in = h_in / aspect
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.keep_with_next = True
+        run = p.add_run()
+        run.add_picture(str(cand), width=Inches(w_in))
+    else:
+        # Styled placeholder box for screenshots
+        tbl = doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        cell = tbl.cell(0, 0)
+        cell.width = Inches(5.2)
+        set_cell_shading(cell, "F4F5F7")
+        set_cell_margins(cell, top=500, bottom=500, left=200, right=200)
+        tcPr = cell._tc.get_or_add_tcPr()
+        tcPr.append(parse_xml(
+            f'<w:tcBorders {nsdecls("w")}>'
+            '<w:top w:val="dashed" w:sz="6" w:space="0" w:color="888888"/>'
+            '<w:bottom w:val="dashed" w:sz="6" w:space="0" w:color="888888"/>'
+            '<w:left w:val="dashed" w:sz="6" w:space="0" w:color="888888"/>'
+            '<w:right w:val="dashed" w:sz="6" w:space="0" w:color="888888"/>'
+            "</w:tcBorders>"
+        ))
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(0)
+        r = p.add_run(f"[Screenshot Placeholder]\n{clean_rel}")
+        r.font.name = BODY_FONT
+        r.font.size = Pt(10.5)
+        r.italic = True
+        r.font.color.rgb = MUTED
+    add_caption(doc, alt, space_before=4, space_after=10)
+
+
+def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = None) -> None:
+    if caption:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_after = Pt(4)
+        p.paragraph_format.keep_with_next = True
+        r = p.add_run(caption)
+        r.font.name = CAPTION_FONT
+        r.font.size = Pt(10)
+        r.bold = True
+    ncols = len(rows[0])
+    tbl = doc.add_table(rows=len(rows), cols=ncols)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl)
+    font_sz = 9.5 if ncols >= 5 else 10.5
+    for r_idx, row_vals in enumerate(rows):
+        row = tbl.rows[r_idx]
+        prevent_row_split(row)
+        if r_idx == 0:
+            repeat_header_row(row)
+        for c_idx, val in enumerate(row_vals):
+            cell = row.cells[c_idx]
+            if r_idx == 0:
+                set_cell_shading(cell, "EAECEF")
+            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.line_spacing = 1.15
+            p.paragraph_format.space_after = Pt(0)
+            add_formatted_runs(p, val.strip(), base_size=font_sz, base_bold=(r_idx == 0))
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(6)
+
+
+def add_code_block(doc: docx.Document, lines: list[str]) -> None:
+    tbl = doc.add_table(rows=1, cols=1)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    cell = tbl.cell(0, 0)
+    cell.width = Inches(5.4)
+    set_cell_shading(cell, "F5F5F5")
+    set_cell_margins(cell, top=90, bottom=90, left=140, right=120)
+    p = cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_after = Pt(0)
+    r = p.add_run("\n".join(lines))
+    r.font.name = MONO_FONT
+    r.font.size = Pt(9.0)
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_after = Pt(4)
+
+
+# --------------------------------------------------------------------------- Front matter builder
+def build_front_matter(doc: docx.Document) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """Build title page, declaration, certificate, acknowledgement, abstract, TOC, lists."""
+    sec0 = doc.sections[0]
+    set_section_page_numbering(sec0, fmt="lowerRoman", start=1)
+    add_page_number_field(sec0.footer.paragraphs[0], fmt="lowerRoman")
+    sec0.footer.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    # --- 1. Title Page ---
+    def tp_line(text: str, size: float, bold: bool = False, italic: bool = False,
+                before: float = 0, after: float = 6) -> None:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = 1.35
+        r = p.add_run(text)
+        r.font.name = BODY_FONT
+        r.font.size = Pt(size)
+        r.bold = bold
+        r.italic = italic
+
+    tp_line("MAJOR PROJECT REPORT", 18, bold=True, before=18, after=10)
+    tp_line("on", 13, italic=True, after=10)
+    tp_line(
+        "OpenKYC: A Multi-Modal Biometric Identity Verification Platform\nwith an AI-Driven Verification Call",
+        16, bold=True, after=24,
+    )
+    tp_line("Submitted in partial fulfilment of the requirements for the award of the degree of", 12, after=8)
+    tp_line("BACHELOR OF TECHNOLOGY", 14, bold=True, after=4)
+    tp_line("in", 12, italic=True, after=4)
+    tp_line("COMPUTER SCIENCE AND ENGINEERING", 14, bold=True, after=36)
+
+    tp_line("Submitted By:", 12, bold=True, after=4)
+    tp_line("[STUDENT NAME] ([REGISTRATION NO])", 12, after=28)
+
+    tp_line("Under the Supervision of", 12, bold=True, after=4)
+    tp_line("[GUIDE NAME]", 12, bold=True, after=2)
+    tp_line("([GUIDE DESIGNATION])", 12, after=42)
+
+    tp_line("Department of Computer Science and Engineering", 13, bold=True, after=4)
+    tp_line("JECRC University, Jaipur", 13, bold=True, after=4)
+    tp_line("Session: 2025–26", 12, bold=True, after=0)
+
+    # Parse front_matter.md sections
+    fm_text = (CONTENT_DIR / "00_front_matter.md").read_text(encoding="utf-8")
+    sections = [s.strip() for s in fm_text.split("\n---\n")]
+
+    def sec_heading(title: str) -> None:
+        doc.add_page_break()
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(14)
+        r = p.add_run(title)
+        r.font.name = BODY_FONT
+        r.font.size = Pt(18)
+        r.bold = True
+
+    # --- 2. Declaration ---
+    sec_heading("DECLARATION")
+    decl_lines = [l for l in sections[1].splitlines() if not l.startswith("#") and not l.startswith("<!--")]
+    for block in "\n".join(decl_lines).strip().split("\n\n"):
+        if "Signature of Student" in block or "Counter Signature" in block or block.startswith("Date:"):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.line_spacing = 1.35
+            add_formatted_runs(p, block.strip(), base_size=12)
+        else:
+            add_body_paragraph(doc, block.strip())
+
+    # --- 3. Certificate ---
+    sec_heading("CERTIFICATE")
+    cert_lines = [l for l in sections[2].splitlines() if not l.startswith("#")]
+    for block in "\n".join(cert_lines).strip().split("\n\n"):
+        if "Signature)" in block or block.startswith("Date:"):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(12)
+            p.paragraph_format.line_spacing = 1.35
+            add_formatted_runs(p, block.strip(), base_size=12)
+        else:
+            add_body_paragraph(doc, block.strip())
+
+    # --- 4. Acknowledgement ---
+    sec_heading("ACKNOWLEDGEMENT")
+    ack_lines = [l for l in sections[3].splitlines() if not l.startswith("#")]
+    for block in "\n".join(ack_lines).strip().split("\n\n"):
+        add_body_paragraph(doc, block.strip())
+
+    # --- 5. Abstract (16pt bold-italic heading, two 12pt blank lines after, 12pt italic justified) ---
+    doc.add_page_break()
+    p_abs = doc.add_paragraph()
+    p_abs.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_abs.paragraph_format.space_before = Pt(0)
+    p_abs.paragraph_format.space_after = Pt(24)
+    r_abs = p_abs.add_run("ABSTRACT")
+    r_abs.font.name = BODY_FONT
+    r_abs.font.size = Pt(16)
+    r_abs.bold = True
+    r_abs.italic = True
+
+    abs_lines = [l for l in sections[4].splitlines() if not l.startswith("#")]
+    for block in "\n".join(abs_lines).strip().split("\n\n"):
+        txt = block.strip()
+        if txt.startswith("**Keywords:**"):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.space_before = Pt(10)
+            add_formatted_runs(p, txt, base_size=12)
+        else:
+            if txt.startswith("*") and txt.endswith("*"):
+                txt = txt[1:-1].strip()
+            add_body_paragraph(doc, txt, italic=True)
+
+    # --- 6. Table of Contents ---
+    sec_heading("TABLE OF CONTENTS")
+    p_toc = doc.add_paragraph()
+    p_toc.paragraph_format.space_after = Pt(12)
+    add_toc_field(p_toc)
+
+    return [], []
+
+
+# --------------------------------------------------------------------------- Markdown chapter renderer
+def parse_md_table(lines: list[str]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for idx, line in enumerate(lines):
+        if idx == 1 and set(line.replace("|", "").replace("-", "").replace(":", "").strip()) == set():
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        rows.append(cells)
+    return rows
+
+
+def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool = True) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    i = 0
+    n = len(lines)
+    pending_table_caption: str | None = None
+    first_h1 = True
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Code block
+        if stripped.startswith("```"):
+            i += 1
+            code_lines: list[str] = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            i += 1
+            add_code_block(doc, code_lines)
+            continue
+
+        # Display math $$ ... $$
+        if stripped.startswith("$$"):
+            math_lines = [stripped]
+            if not (stripped.endswith("$$") and len(stripped) > 4):
+                i += 1
+                while i < n and not lines[i].strip().endswith("$$"):
+                    math_lines.append(lines[i])
+                    i += 1
+                if i < n:
+                    math_lines.append(lines[i])
+            render_display_math(doc, " ".join(math_lines))
+            i += 1
+            continue
+
+        # Headings
+        if stripped.startswith("# "):
+            if page_break_before and first_h1:
+                doc.add_page_break()
+            first_h1 = False
+            title = stripped[2:].strip()
+            p = doc.add_heading(title, level=1)
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            i += 1
+            continue
+        if stripped.startswith("## "):
+            doc.add_heading(stripped[3:].strip(), level=2)
+            i += 1
+            continue
+        if stripped.startswith("### "):
+            doc.add_heading(stripped[4:].strip(), level=3)
+            i += 1
+            continue
+        if stripped.startswith("#### "):
+            doc.add_heading(stripped[5:].strip(), level=4)
+            i += 1
+            continue
+
+        # Image ![alt](path)
+        m_img = re.match(r"^!\[(.*?)\]\((.*?)\)$", stripped)
+        if m_img:
+            add_figure_or_placeholder(doc, m_img.group(1), m_img.group(2))
+            i += 1
+            continue
+
+        # Table caption line: **Table X.Y: ...**
+        if stripped.startswith("**Table ") and stripped.endswith("**"):
+            pending_table_caption = stripped[2:-2].strip()
+            i += 1
+            continue
+
+        # Markdown table
+        if stripped.startswith("|") and i + 1 < n and lines[i + 1].strip().startswith("|"):
+            tbl_lines: list[str] = []
+            while i < n and lines[i].strip().startswith("|"):
+                tbl_lines.append(lines[i])
+                i += 1
+            rows = parse_md_table(tbl_lines)
+            add_table(doc, rows, caption=pending_table_caption)
+            pending_table_caption = None
+            continue
+
+        # Bullet list
+        if stripped.startswith("- "):
+            while i < n and lines[i].strip().startswith("- "):
+                item = lines[i].strip()[2:].strip()
+                p = doc.add_paragraph(style="List Bullet")
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                p.paragraph_format.line_spacing = 1.5
+                p.paragraph_format.space_after = Pt(4)
+                add_formatted_runs(p, item, base_size=12.0)
+                i += 1
+            continue
+
+        # Numbered list
+        if re.match(r"^\d+\.\s+", stripped):
+            while i < n and re.match(r"^\d+\.\s+", lines[i].strip()):
+                item = re.sub(r"^\d+\.\s+", "", lines[i].strip())
+                p = doc.add_paragraph(style="List Number")
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                p.paragraph_format.line_spacing = 1.5
+                p.paragraph_format.space_after = Pt(4)
+                add_formatted_runs(p, item, base_size=12.0)
+                i += 1
+            continue
+
+        # IEEE References [1] ...
+        if re.match(r"^\[\d+\]\s+", stripped):
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.left_indent = Inches(0.35)
+            p.paragraph_format.first_line_indent = Inches(-0.35)
+            p.paragraph_format.line_spacing = 1.35
+            p.paragraph_format.space_after = Pt(5)
+            add_formatted_runs(p, stripped, base_size=11.5)
+            i += 1
+            continue
+
+        # Normal paragraph (consume consecutive non-special lines)
+        para_lines = [stripped]
+        i += 1
+        while i < n:
+            nxt = lines[i].strip()
+            if (
+                not nxt
+                or nxt.startswith("#")
+                or nxt.startswith("```")
+                or nxt.startswith("$$")
+                or nxt.startswith("|")
+                or nxt.startswith("- ")
+                or nxt.startswith("![")
+                or nxt.startswith("**Table ")
+                or re.match(r"^\d+\.\s+", nxt)
+                or re.match(r"^\[\d+\]\s+", nxt)
+            ):
+                break
+            para_lines.append(nxt)
+            i += 1
+        add_body_paragraph(doc, " ".join(para_lines))
+
+
+def add_front_lists(doc: docx.Document) -> None:
+    """Add List of Figures, List of Tables, and List of Abbreviations before Chapter 1."""
+    def heading(title: str) -> None:
+        doc.add_page_break()
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(12)
+        r = p.add_run(title)
+        r.font.name = BODY_FONT
+        r.font.size = Pt(18)
+        r.bold = True
+
+    # Parse FIGURE_PLAN.md for figures and tables
+    plan_lines = (ROOT / "FIGURE_PLAN.md").read_text(encoding="utf-8").splitlines()
+    fig_rows: list[list[str]] = []
+    tbl_rows: list[list[str]] = []
+    mode = None
+    for ln in plan_lines:
+        if ln.startswith("## List of Figures"):
+            mode = "fig"; continue
+        if ln.startswith("## List of Tables"):
+            mode = "tbl"; continue
+        if ln.strip().startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if cells[0].startswith("---"):
+                continue
+            if mode == "fig":
+                fig_rows.append(cells[:2])
+            elif mode == "tbl":
+                tbl_rows.append(cells)
+
+    heading("LIST OF FIGURES")
+    add_table(doc, fig_rows)
+
+    heading("LIST OF TABLES")
+    add_table(doc, tbl_rows)
+
+    # List of Abbreviations from 00_front_matter.md
+    fm_text = (CONTENT_DIR / "00_front_matter.md").read_text(encoding="utf-8")
+    abbr_sec = fm_text.split("# LIST OF ABBREVIATIONS")[-1].strip().splitlines()
+    abbr_lines = [l for l in abbr_sec if l.strip().startswith("|")]
+    heading("LIST OF ABBREVIATIONS")
+    add_table(doc, parse_md_table(abbr_lines))
+
+
+def main() -> None:
+    doc = docx.Document()
+    configure_document(doc)
+    build_front_matter(doc)
+    add_front_lists(doc)
+
+    # New section for Chapter 1 onwards: Arabic page numbering starting at 1
+    sec1 = doc.add_section()
+    sec1.page_width = Mm(210)
+    sec1.page_height = Mm(297)
+    sec1.top_margin = Inches(1.0)
+    sec1.bottom_margin = Inches(1.0)
+    sec1.left_margin = Inches(1.5)
+    sec1.right_margin = Inches(1.0)
+    sec1.different_first_page_header_footer = False
+    sec1.footer.is_linked_to_previous = False
+    set_section_page_numbering(sec1, fmt="decimal", start=1)
+    fp = sec1.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    add_page_number_field(fp, fmt="decimal")
+
+    chapters = [
+        ("01_introduction.md", False),  # already on new section page
+        ("02_literature_review.md", True),
+        ("03_system_design.md", True),
+        ("04_implementation.md", True),
+        ("05_testing_results.md", True),
+        ("06_conclusion.md", True),
+        ("07_references.md", True),
+        ("08_appendices.md", True),
+    ]
+    for fname, pb in chapters:
+        render_markdown_file(doc, CONTENT_DIR / fname, page_break_before=pb)
+
+    doc.save(OUT_DOCX)
+    print(f"Saved {OUT_DOCX}")
+
+
+if __name__ == "__main__":
+    main()
