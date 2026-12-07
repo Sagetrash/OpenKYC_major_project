@@ -56,7 +56,7 @@ export function Landing({ onStart, starting, error, onRetry }: LandingProps) {
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Button size="lg" onClick={onStart} loading={starting} disabled={!!error} iconRight={<ArrowRight aria-hidden className="size-4" />}>
+        <Button size="lg" onClick={onStart} loading={starting} iconRight={<ArrowRight aria-hidden className="size-4" />}>
           Start verification
         </Button>
         <Button

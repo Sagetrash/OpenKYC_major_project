@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { StepId, ExtractedDocumentData } from './types';
 import { DocumentStep } from './steps/DocumentStep';
 import { SelfieStep } from './steps/SelfieStep';
@@ -9,7 +9,6 @@ import { createSession } from './lib/api';
 import { useSessionDetail } from './lib/session';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AppShell, CompactProgress, InspectorDrawer, VerificationSidebar } from './components/layout';
-import { Alert, Button } from './components/ui';
 import { Landing } from './landing/Landing';
 import { AdminDashboard } from './admin/AdminDashboard';
 
@@ -23,6 +22,7 @@ function App() {
   const [idFile, setIdFile] = useState<File | null>(null);
   const [portrait, setPortrait] = useState<string | null>(null);
   const [phase, setPhase] = useState<'landing' | 'verify'>('landing');
+  const [starting, setStarting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(isAdminHash);
@@ -41,26 +41,21 @@ function App() {
   };
   const closeInspector = useCallback(() => setInspectorOpen(false), []);
 
-  const startNewSession = useCallback(async () => {
+  // Create the session only when the user explicitly starts (not on page load).
+  const handleStart = useCallback(async () => {
     setSessionError(null);
+    setStarting(true);
     try {
       setSessionId(await createSession());
+      setCurrentStep('document');
+      setPhase('verify');
+      setRefreshKey((k) => k + 1);
     } catch (err) {
       setSessionId(null);
       setSessionError(err instanceof Error ? err.message : 'Could not reach the verification server');
+    } finally {
+      setStarting(false);
     }
-  }, []);
-
-  // Create the first session once (ref guard: StrictMode runs effects twice in dev).
-  const didInit = useRef(false);
-  useEffect(() => {
-    if (didInit.current) return;
-    didInit.current = true;
-    createSession()
-      .then(setSessionId)
-      .catch((err: unknown) =>
-        setSessionError(err instanceof Error ? err.message : 'Could not reach the verification server'),
-      );
   }, []);
 
   const handleDocumentComplete = (data: ExtractedDocumentData, portraitB64: string | null, file: File) => {
@@ -77,7 +72,8 @@ function App() {
     setDocData(null);
     setIdFile(null);
     setPortrait(null);
-    void startNewSession();
+    setSessionId(null);
+    setSessionError(null);
   };
 
   const renderStep = () => {
@@ -97,8 +93,6 @@ function App() {
     }
   };
 
-  const starting = !sessionId && !sessionError;
-
   return (
     <>
       <AppShell
@@ -113,23 +107,13 @@ function App() {
           <AdminDashboard />
         ) : phase === 'landing' ? (
           <Landing
-            onStart={() => setPhase('verify')}
+            onStart={() => void handleStart()}
             starting={starting}
             error={sessionError}
-            onRetry={() => void startNewSession()}
+            onRetry={() => void handleStart()}
           />
         ) : (
           <>
-            {sessionError && (
-              <Alert
-                tone="danger"
-                title="Verification server unavailable"
-                className="mb-6"
-                action={<Button size="sm" variant="secondary" onClick={() => void startNewSession()}>Retry</Button>}
-              >
-                {sessionError}
-              </Alert>
-            )}
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={currentStep}

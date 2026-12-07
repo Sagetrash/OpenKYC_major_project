@@ -118,3 +118,17 @@ def test_stats_extended_fields():
     avg = j["average_component_scores"]
     assert set(avg) == {"face_similarity", "voice_similarity", "call_score", "document_confidence"}
     assert avg["face_similarity"] is not None and avg["call_score"] is not None
+
+
+def test_timestamps_are_utc_aware_on_sqlite():
+    from datetime import datetime
+
+    sid = _new()
+    detail = client.get(f"/api/v1/sessions/{sid}").json()
+    assert detail["created_at"].endswith(("Z", "+00:00"))
+    assert datetime.fromisoformat(detail["created_at"].replace("Z", "+00:00")).utcoffset().total_seconds() == 0
+    rows = client.get("/api/v1/sessions").json()
+    row = next(r for r in (rows["items"] if isinstance(rows, dict) else rows) if r.get("id", r.get("session_id")) == sid)
+    assert row["created_at"].endswith(("Z", "+00:00"))
+    events = detail.get("events") or detail.get("audit_events")
+    assert events and events[0]["created_at"].endswith(("Z", "+00:00"))
