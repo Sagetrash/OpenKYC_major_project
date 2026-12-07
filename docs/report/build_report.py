@@ -23,8 +23,8 @@ MONO_FONT = "Courier New"
 INK = RGBColor(0x11, 0x11, 0x11)
 MUTED = RGBColor(0x55, 0x55, 0x55)
 
-MAX_FIG_W_IN = 5.4
-MAX_FIG_H_IN = 6.5
+MAX_FIG_W_IN = 4.8
+MAX_FIG_H_IN = 4.6
 
 
 # --------------------------------------------------------------------------- XML helpers
@@ -94,18 +94,18 @@ def add_toc_entries(doc: docx.Document, entries: list[tuple[str, int, str]]) -> 
         return
     for title, level, pg in entries:
         p = doc.add_paragraph()
-        p.paragraph_format.left_indent = Inches(0.25 * (level - 1))
-        p.paragraph_format.space_before = Pt(2 if level == 1 else 0)
-        p.paragraph_format.space_after = Pt(2)
-        p.paragraph_format.line_spacing = 1.25
+        p.paragraph_format.left_indent = Inches(0.22 * (level - 1))
+        p.paragraph_format.space_before = Pt(1 if level == 1 else 0)
+        p.paragraph_format.space_after = Pt(0.5)
+        p.paragraph_format.line_spacing = 1.05
         p.paragraph_format.tab_stops.add_tab_stop(Inches(5.7), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT, docx.enum.text.WD_TAB_LEADER.DOTS)
         r1 = p.add_run(title)
         r1.font.name = BODY_FONT
-        r1.font.size = Pt(11.5 if level == 1 else 10.5)
+        r1.font.size = Pt(10.5 if level == 1 else 9.5)
         r1.bold = (level == 1)
         r2 = p.add_run(f"\t{pg}")
         r2.font.name = BODY_FONT
-        r2.font.size = Pt(11.5 if level == 1 else 10.5)
+        r2.font.size = Pt(10.5 if level == 1 else 9.5)
         r2.bold = (level == 1)
 
 
@@ -275,7 +275,7 @@ def configure_document(doc: docx.Document) -> None:
     normal.font.size = Pt(12)
     normal.font.color.rgb = INK
     normal.paragraph_format.line_spacing = 1.5
-    normal.paragraph_format.space_after = Pt(6)
+    normal.paragraph_format.space_after = Pt(3)
 
     for lvl, sz, before in ((1, 18, 0), (2, 16, 12), (3, 14, 12), (4, 12, 12)):
         st = doc.styles[f"Heading {lvl}"]
@@ -284,8 +284,8 @@ def configure_document(doc: docx.Document) -> None:
         st.font.bold = True
         st.font.color.rgb = INK
         st.paragraph_format.space_before = Pt(before)
-        st.paragraph_format.space_after = Pt(6)
-        st.paragraph_format.line_spacing = 1.25
+        st.paragraph_format.space_after = Pt(3)
+        st.paragraph_format.line_spacing = 1.15
         st.paragraph_format.keep_with_next = True
 
 
@@ -294,7 +294,7 @@ def add_body_paragraph(doc: docx.Document, text: str, italic: bool = False,
     p = doc.add_paragraph()
     p.alignment = align
     p.paragraph_format.line_spacing = 1.5
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_after = Pt(3)
     add_formatted_runs(p, text, base_size=12.0, base_italic=italic)
 
 
@@ -341,7 +341,7 @@ def add_figure_or_placeholder(doc: docx.Document, alt: str, rel_path: str) -> No
         cell = tbl.cell(0, 0)
         cell.width = Inches(5.2)
         set_cell_shading(cell, "F4F5F7")
-        set_cell_margins(cell, top=500, bottom=500, left=200, right=200)
+        set_cell_margins(cell, top=220, bottom=220, left=160, right=160)
         tcPr = cell._tc.get_or_add_tcPr()
         tcPr.append(parse_xml(
             f'<w:tcBorders {nsdecls("w")}>'
@@ -377,7 +377,7 @@ def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = N
     tbl = doc.add_table(rows=len(rows), cols=ncols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl)
-    font_sz = 9.5 if ncols >= 5 else 10.5
+    font_sz = 9.0 if ncols >= 4 else 9.5
     for r_idx, row_vals in enumerate(rows):
         row = tbl.rows[r_idx]
         prevent_row_split(row)
@@ -387,15 +387,15 @@ def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = N
             cell = row.cells[c_idx]
             if r_idx == 0:
                 set_cell_shading(cell, "EAECEF")
-            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            set_cell_margins(cell, top=35, bottom=35, left=60, right=60)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.line_spacing = 1.15
+            p.paragraph_format.line_spacing = 1.05
             p.paragraph_format.space_after = Pt(0)
             add_formatted_runs(p, val.strip(), base_size=font_sz, base_bold=(r_idx == 0))
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(6)
+    sp.paragraph_format.space_after = Pt(3)
 
 
 def add_code_block(doc: docx.Document, lines: list[str]) -> None:
@@ -404,16 +404,16 @@ def add_code_block(doc: docx.Document, lines: list[str]) -> None:
     cell = tbl.cell(0, 0)
     cell.width = Inches(5.4)
     set_cell_shading(cell, "F5F5F5")
-    set_cell_margins(cell, top=90, bottom=90, left=140, right=120)
+    set_cell_margins(cell, top=55, bottom=55, left=110, right=100)
     p = cell.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.line_spacing = 1.08
     p.paragraph_format.space_after = Pt(0)
     r = p.add_run("\n".join(lines))
     r.font.name = MONO_FONT
-    r.font.size = Pt(9.0)
+    r.font.size = Pt(8.5)
     sp = doc.add_paragraph()
-    sp.paragraph_format.space_after = Pt(4)
+    sp.paragraph_format.space_after = Pt(2)
 
 
 # --------------------------------------------------------------------------- Front matter builder
