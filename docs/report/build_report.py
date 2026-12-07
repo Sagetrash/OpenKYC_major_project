@@ -796,7 +796,8 @@ def extract_toc_entries(pdf_path: Path) -> list[tuple[str, int, str]]:
         for p_idx in range(start_at, len(pages)):
             lines = [l.strip() for l in pages[p_idx].splitlines() if l.strip()]
             if any(title in l for l in lines):
-                found_label = lines[-1] if lines else str(p_idx + 1)
+                pg_nums = [l for l in lines if re.fullmatch(r"[ivxlcdm]+|\d+", l)]
+                found_label = pg_nums[-1] if pg_nums else str(p_idx + 1)
                 if title not in fm_titles:
                     search_start = p_idx
                 break
