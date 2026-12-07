@@ -755,8 +755,14 @@ def collect_headings() -> list[tuple[str, int]]:
     for fname in ("01_introduction.md", "02_literature_review.md", "03_system_design.md",
                   "04_implementation.md", "05_testing_results.md", "06_conclusion.md",
                   "07_references.md", "08_appendices.md"):
+        in_code = False
         for ln in (CONTENT_DIR / fname).read_text(encoding="utf-8").splitlines():
             s = ln.strip()
+            if s.startswith("```"):
+                in_code = not in_code
+                continue
+            if in_code:
+                continue
             if s.startswith("# "):
                 headings.append((s[2:].strip(), 1))
             elif s.startswith("## "):
@@ -770,15 +776,29 @@ def extract_toc_entries(pdf_path: Path) -> list[tuple[str, int, str]]:
     pages = txt.split("\x0c")
     headings = collect_headings()
     entries: list[tuple[str, int, str]] = []
-    search_start = 1  # 0-based page index (skip title page)
+    # Skip title page (0) and any TABLE OF CONTENTS pages so TOC entries don't self-match
+    search_start = 1
+    for p_idx in range(1, len(pages)):
+        first_line = next((l.strip() for l in pages[p_idx].splitlines() if l.strip()), "")
+        if first_line == "TABLE OF CONTENTS":
+            # Advance past TOC pages to the page that starts with LIST OF FIGURES
+            for q_idx in range(p_idx + 1, len(pages)):
+                q_first = next((l.strip() for l in pages[q_idx].splitlines() if l.strip()), "")
+                if q_first == "LIST OF FIGURES":
+                    search_start = q_idx
+                    break
+            break
+    # Front-matter items before TOC (DECLARATION..ABSTRACT) are between page 1 and TOC
+    fm_titles = {"DECLARATION", "CERTIFICATE", "ACKNOWLEDGEMENT", "ABSTRACT"}
     for title, lvl in headings:
         found_label = ""
-        for p_idx in range(search_start, len(pages)):
+        start_at = 1 if title in fm_titles else search_start
+        for p_idx in range(start_at, len(pages)):
             lines = [l.strip() for l in pages[p_idx].splitlines() if l.strip()]
             if any(title in l for l in lines):
-                # Footer page number is the last non-empty line on the page
                 found_label = lines[-1] if lines else str(p_idx + 1)
-                search_start = p_idx
+                if title not in fm_titles:
+                    search_start = p_idx
                 break
         entries.append((title, lvl, found_label))
     return entries
