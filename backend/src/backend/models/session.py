@@ -47,3 +47,31 @@ class SessionDetail(BaseModel):
     score_breakdown: dict[str, Any] | None
     finalized_at: datetime | None
     events: list[AuditEventOut] = []
+
+
+class SessionSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    created_at: datetime
+    status: str
+    decision: str | None
+    final_score: float | None
+    document_type: str | None
+    issuing_country: str | None
+    face_match: bool | None
+    voice_match: bool | None
+    call_score: float | None
+
+
+class SessionList(BaseModel):
+    items: list[SessionSummary]
+    total: int
+    limit: int
+    offset: int
+
+
+class SessionStats(BaseModel):
+    total: int
+    by_status: dict[str, int]
+    average_final_score: float | None

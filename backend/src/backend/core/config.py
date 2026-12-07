@@ -31,6 +31,11 @@ class Settings(BaseModel):
     FACE_REC_THRESHOLD: float = float(os.getenv("FACE_REC_THRESHOLD", "0.2"))
     VOICE_REC_THRESHOLD: float = float(os.getenv("VOICE_REC_THRESHOLD", "0.65"))
 
+    # --- Decision policy ---
+    # When true, a session without a liveness result cannot be auto-approved.
+    # A *failed* liveness check always rejects, regardless of this flag.
+    LIVENESS_REQUIRED: bool = os.getenv("LIVENESS_REQUIRED", "false").lower() in ("1", "true", "yes")
+
     # --- Gemini ---
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     OCR_MODEL_NAME: str = os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite")

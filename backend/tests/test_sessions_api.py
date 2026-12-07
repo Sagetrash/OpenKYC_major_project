@@ -1,0 +1,85 @@
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from backend.api.v1.sessions import router
+from backend.db.database import SessionLocal, init_db
+from backend.db.models import VerificationSession
+
+init_db()
+app = FastAPI()
+app.include_router(router, prefix="/api/v1")
+client = TestClient(app)
+
+
+def _new() -> str:
+    return client.post("/api/v1/sessions").json()["session_id"]
+
+
+def _fill(sid: str) -> None:
+    with SessionLocal() as db:
+        s = db.get(VerificationSession, sid)
+        s.document_type = "passport"
+        s.issuing_country = "IN"
+        s.document_confidence = 0.95
+        s.document_fields_found = 5
+        s.document_expired = False
+        s.portrait_found = True
+        s.face_similarity = 0.5
+        s.face_match = True
+        s.liveness_score = 90
+        s.liveness_passed = True
+        s.voice_similarity = 0.8
+        s.voice_match = True
+        s.call_score = 90
+        s.transient_identity = {"full_name": "X"}
+        s.transient_voice_embedding = [0.1, 0.2]
+        s.transient_call_state = {"q": 1}
+        db.commit()
+
+
+def test_finalize_flow_and_idempotency():
+    sid = _new()
+    _fill(sid)
+    r = client.post(f"/api/v1/sessions/{sid}/finalize")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["decision"] == "approved" and d["status"] == "approved"
+    assert d["final_score"] >= 75 and d["decision_reasons"] and d["finalized_at"]
+    assert "face" in d["score_breakdown"]
+    with SessionLocal() as db:
+        s = db.get(VerificationSession, sid)
+        assert s.transient_identity is None
+        assert s.transient_voice_embedding is None
+        assert s.transient_call_state is None
+    n_events = len(d["events"])
+    d2 = client.post(f"/api/v1/sessions/{sid}/finalize").json()
+    assert len(d2["events"]) == n_events and d2["final_score"] == d["final_score"]
+    assert [e["event_type"] for e in d["events"]].count("session_finalized") == 1
+
+
+def test_finalize_empty_rejected():
+    sid = _new()
+    d = client.post(f"/api/v1/sessions/{sid}/finalize").json()
+    assert d["decision"] == "rejected"
+
+
+def test_list_and_stats():
+    sid = _new()
+    client.post(f"/api/v1/sessions/{sid}/finalize")
+    r = client.get("/api/v1/sessions", params={"limit": 2})
+    body = r.json()
+    assert r.status_code == 200 and len(body["items"]) <= 2 and body["total"] >= 1
+    assert "final_score" in body["items"][0]
+    rej = client.get("/api/v1/sessions", params={"status": "rejected"}).json()
+    assert rej["total"] >= 1 and all(i["status"] == "rejected" for i in rej["items"])
+    st = client.get("/api/v1/sessions/stats")
+    assert st.status_code == 200
+    j = st.json()
+    assert j["total"] == sum(j["by_status"].values()) and j["by_status"]["rejected"] >= 1
+    assert j["average_final_score"] is not None
+
+
+def test_404():
+    assert client.post("/api/v1/sessions/nope/finalize").status_code == 404
+    assert client.get("/api/v1/sessions/nope").status_code == 404
