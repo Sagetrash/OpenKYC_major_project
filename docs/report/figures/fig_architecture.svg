@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="620" viewBox="0 0 920 620" font-family="Times New Roman, Liberation Serif, serif">
+<title>Three-tier architecture of OpenKYC</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M10,0 L0,5 L10,10 z" fill="#222222"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222222" stroke-width="1.5"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="white" stroke="#222222" stroke-width="1.3"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="20" y="44" width="230" height="546" rx="6" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<rect x="70.18" y="15" width="129.64" height="22" rx="11" fill="white" stroke="#3F51B5" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="135.0" y="30.0" font-size="13" text-anchor="middle" fill="#3F51B5" font-style="italic">Deployed on Vercel</text>
+<text x="135.0" y="66.0" font-size="15" text-anchor="middle" fill="#222222" font-weight="bold">Tier 1: Browser client</text>
+<rect x="35" y="82" width="200" height="50" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="103.0" font-size="13.5" text-anchor="middle" fill="#222222">React 19 SPA</text>
+<text x="135.0" y="120.2" font-size="13.5" text-anchor="middle" fill="#222222">TypeScript, Vite, Tailwind</text>
+<rect x="35" y="145" width="200" height="70" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="167.3" font-size="13.5" text-anchor="middle" fill="#222222">Five-step wizard</text>
+<text x="135.0" y="184.6" font-size="13.5" text-anchor="middle" fill="#222222">1 Document, 2 Selfie, 3 Voice,</text>
+<text x="135.0" y="201.9" font-size="13.5" text-anchor="middle" fill="#222222">4 AI call, 5 Decision</text>
+<rect x="35" y="228" width="200" height="50" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="249.0" font-size="13.5" text-anchor="middle" fill="#222222">Admin dashboard</text>
+<text x="135.0" y="266.2" font-size="13.5" text-anchor="middle" fill="#222222">(#/admin, X-Admin-Key)</text>
+<rect x="35" y="291" width="200" height="60" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="316.9" font-size="13.5" text-anchor="middle" fill="#222222">Web Audio API</text>
+<text x="135.0" y="334.2" font-size="13.5" text-anchor="middle" fill="#222222">mic to 16 kHz mono WAV</text>
+<rect x="35" y="364" width="200" height="60" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="389.9" font-size="13.5" text-anchor="middle" fill="#222222">speechSynthesis</text>
+<text x="135.0" y="407.2" font-size="13.5" text-anchor="middle" fill="#222222">agent voice for questions</text>
+<rect x="35" y="437" width="200" height="60" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="462.9" font-size="13.5" text-anchor="middle" fill="#222222">Silence detector (VAD)</text>
+<text x="135.0" y="480.2" font-size="13.5" text-anchor="middle" fill="#222222">RMS energy, 1.5 s of quiet</text>
+<rect x="35" y="510" width="200" height="56" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="135.0" y="534.0" font-size="13.5" text-anchor="middle" fill="#222222">lib/api.ts (apiFetch)</text>
+<text x="135.0" y="551.2" font-size="13.5" text-anchor="middle" fill="#222222">REST client, env-based API URL</text>
+<rect x="330" y="44" width="370" height="546" rx="6" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<rect x="387.39" y="15" width="255.22" height="22" rx="11" fill="white" stroke="#3F51B5" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="515.0" y="30.0" font-size="13" text-anchor="middle" fill="#3F51B5" font-style="italic">Hugging Face Spaces (Docker, port 7860)</text>
+<text x="515.0" y="66.0" font-size="15" text-anchor="middle" fill="#222222" font-weight="bold">Tier 2: FastAPI backend (Python 3.13)</text>
+<rect x="345" y="82" width="340" height="70" rx="6" fill="white" stroke="#3F51B5" stroke-width="2"/>
+<text x="515.0" y="104.3" font-size="13.5" text-anchor="middle" fill="#222222">API routers  /api/v1</text>
+<text x="515.0" y="121.6" font-size="13.5" text-anchor="middle" fill="#222222">sessions, documents, face, voice, call</text>
+<text x="515.0" y="138.9" font-size="13.5" text-anchor="middle" fill="#222222">(thin: validation and HTTP only)</text>
+<rect x="340" y="168" width="350" height="200" rx="6" fill="white" stroke="#222222" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="515.0" y="188.0" font-size="14" text-anchor="middle" fill="#222222" font-weight="bold">Service layer</text>
+<rect x="348" y="200" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="402.0" y="219.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">ocr_service</text>
+<text x="402.0" y="235.0" font-size="11.5" text-anchor="middle" fill="#222222">OCR and fields</text>
+<rect x="462" y="200" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="516.0" y="219.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">crop_service</text>
+<text x="516.0" y="235.0" font-size="11.5" text-anchor="middle" fill="#222222">portrait via YuNet</text>
+<rect x="576" y="200" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="630.0" y="219.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">gemini_client</text>
+<text x="630.0" y="235.0" font-size="11.5" text-anchor="middle" fill="#222222">model fallback</text>
+<rect x="348" y="252" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="402.0" y="271.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">face_service</text>
+<text x="402.0" y="287.0" font-size="11.5" text-anchor="middle" fill="#222222">SFace cosine</text>
+<rect x="462" y="252" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="516.0" y="271.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">voice_service</text>
+<text x="516.0" y="287.0" font-size="11.5" text-anchor="middle" fill="#222222">ECAPA cosine</text>
+<rect x="576" y="252" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="630.0" y="271.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">stt_service</text>
+<text x="630.0" y="287.0" font-size="11.5" text-anchor="middle" fill="#222222">Whisper</text>
+<rect x="348" y="304" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="402.0" y="323.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">call_service</text>
+<text x="402.0" y="339.0" font-size="11.5" text-anchor="middle" fill="#222222">questions, grading</text>
+<rect x="462" y="304" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="516.0" y="323.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">decision_service</text>
+<text x="516.0" y="339.0" font-size="11.5" text-anchor="middle" fill="#222222">fusion and rules</text>
+<rect x="576" y="304" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="630.0" y="323.0" font-size="12.5" text-anchor="middle" fill="#222222" font-weight="bold">session_service</text>
+<text x="630.0" y="339.0" font-size="11.5" text-anchor="middle" fill="#222222">state and audit</text>
+<rect x="340" y="380" width="350" height="130" rx="6" fill="white" stroke="#222222" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="515.0" y="400.0" font-size="14" text-anchor="middle" fill="#222222" font-weight="bold">Local inference (ONNX Runtime, CPU)</text>
+<rect x="348" y="412" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="402.0" y="431.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">YuNet</text>
+<text x="402.0" y="447.0" font-size="11" text-anchor="middle" fill="#222222">face detection</text>
+<rect x="462" y="412" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="516.0" y="431.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">SFace</text>
+<text x="516.0" y="447.0" font-size="11" text-anchor="middle" fill="#222222">128-d face embedding</text>
+<rect x="576" y="412" width="108" height="44" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="630.0" y="431.0" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">ECAPA-TDNN</text>
+<text x="630.0" y="447.0" font-size="11" text-anchor="middle" fill="#222222">192-d speaker embed.</text>
+<rect x="348" y="464" width="336" height="36" rx="5" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="516.0" y="486.4" font-size="13" text-anchor="middle" fill="#222222">faster-whisper base.en (speech-to-text)</text>
+<rect x="345" y="526" width="340" height="50" rx="6" fill="white" stroke="#222222" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="515.0" y="547.1" font-size="13" text-anchor="middle" fill="#222222">core/config.py (environment settings)</text>
+<text x="515.0" y="563.7" font-size="13" text-anchor="middle" fill="#222222">thresholds, STT, CORS, DATABASE_URL</text>
+<rect x="750" y="44" width="150" height="306" rx="6" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<rect x="787.09" y="15" width="75.82" height="22" rx="11" fill="white" stroke="#3F51B5" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="825.0" y="30.0" font-size="13" text-anchor="middle" fill="#3F51B5" font-style="italic">Google AI</text>
+<text x="825.0" y="66.0" font-size="15" text-anchor="middle" fill="#222222" font-weight="bold">External API</text>
+<rect x="760" y="82" width="130" height="150" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="825.0" y="128.1" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">Google Gemini API</text>
+<text x="825.0" y="144.8" font-size="13" text-anchor="middle" fill="#222222">Document OCR</text>
+<text x="825.0" y="161.4" font-size="13" text-anchor="middle" fill="#222222">(structured JSON)</text>
+<text x="825.0" y="178.1" font-size="13" text-anchor="middle" fill="#222222">Question phrasing</text>
+<text x="825.0" y="194.7" font-size="13" text-anchor="middle" fill="#222222">Free-text judge</text>
+<rect x="760" y="246" width="130" height="92" rx="6" fill="white" stroke="#222222" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="825.0" y="273.0" font-size="12" text-anchor="middle" fill="#222222" font-weight="bold">Fallback on 429/503</text>
+<text x="825.0" y="288.4" font-size="12" text-anchor="middle" fill="#222222">gemini-3.1-flash-lite</text>
+<text x="825.0" y="303.8" font-size="12" text-anchor="middle" fill="#222222">gemini-2.5-flash</text>
+<text x="825.0" y="319.1" font-size="12" text-anchor="middle" fill="#222222">gemini-flash-latest</text>
+<rect x="750" y="380" width="150" height="210" rx="6" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<rect x="763.17" y="351" width="123.66000000000001" height="22" rx="11" fill="white" stroke="#3F51B5" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="825.0" y="366.0" font-size="13" text-anchor="middle" fill="#3F51B5" font-style="italic">Neon (serverless)</text>
+<text x="825.0" y="402.0" font-size="15" text-anchor="middle" fill="#222222" font-weight="bold">Tier 3: Database</text>
+<rect x="760" y="418" width="130" height="60" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="825.0" y="435.8" font-size="13" text-anchor="middle" fill="#222222" font-weight="bold">SQLAlchemy ORM</text>
+<text x="825.0" y="452.4" font-size="13" text-anchor="middle" fill="#222222">SQLite (dev)</text>
+<text x="825.0" y="469.1" font-size="13" text-anchor="middle" fill="#222222">PostgreSQL (prod)</text>
+<rect x="760" y="492" width="130" height="86" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="825.0" y="523.7" font-size="12" text-anchor="middle" fill="#222222" font-weight="bold">Tables</text>
+<text x="825.0" y="539.1" font-size="12" text-anchor="middle" fill="#222222">verification_sessions</text>
+<text x="825.0" y="554.4" font-size="12" text-anchor="middle" fill="#222222">audit_events</text>
+<path d="M250.0,117.0 L345.0,117.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arrs)"/>
+<rect x="271.1" y="87.0" width="37.9" height="16.2" fill="white"/>
+<text x="290.0" y="98.0" font-size="13" text-anchor="middle" fill="#222222">HTTPS</text>
+<text x="290.0" y="113.0" font-size="13" text-anchor="middle" fill="#222222">REST</text>
+<path d="M684.0,222.0 L760.0,222.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arrs)"/>
+<rect x="704.2" y="203.8" width="35.6" height="15.0" fill="white"/>
+<text x="722.0" y="214.0" font-size="12" text-anchor="middle" fill="#222222">HTTPS</text>
+<path d="M684.0,326.0 L722.0,326.0 L722.0,448.0 L760.0,448.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arrs)"/>
+<rect x="709.7" y="381.8" width="24.6" height="15.0" fill="white"/>
+<text x="722.0" y="392.0" font-size="12" text-anchor="middle" fill="#222222">SQL</text>
+</svg>

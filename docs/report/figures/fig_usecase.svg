@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760" font-family="Times New Roman, Liberation Serif, serif">
+<title>Use-case diagram</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M10,0 L0,5 L10,10 z" fill="#222222"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222222" stroke-width="1.5"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="white" stroke="#222222" stroke-width="1.3"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="170" y="20" width="560" height="724" rx="4" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="450.0" y="46.0" font-size="16" text-anchor="middle" fill="#222222" font-weight="bold">OpenKYC verification platform</text>
+<circle cx="80" cy="299" r="9" fill="white" stroke="#222222" stroke-width="1.5"/>
+<path d="M80,308 L80,336 M64,317 L96,317 M80,336 L67,356 M80,336 L93,356" stroke="#222222" stroke-width="1.5" fill="none"/>
+<text x="80.0" y="374.0" font-size="15" text-anchor="middle" fill="#222222">Applicant</text>
+<circle cx="820" cy="309" r="9" fill="white" stroke="#222222" stroke-width="1.5"/>
+<path d="M820,318 L820,346 M804,327 L836,327 M820,346 L807,366 M820,346 L833,366" stroke="#222222" stroke-width="1.5" fill="none"/>
+<text x="820.0" y="384.0" font-size="15" text-anchor="middle" fill="#222222">Gemini API</text>
+<text x="820.0" y="402.0" font-size="15" text-anchor="middle" fill="#222222">(secondary)</text>
+<circle cx="820" cy="589" r="9" fill="white" stroke="#222222" stroke-width="1.5"/>
+<path d="M820,598 L820,626 M804,607 L836,607 M820,626 L807,646 M820,626 L833,646" stroke="#222222" stroke-width="1.5" fill="none"/>
+<text x="820.0" y="664.0" font-size="15" text-anchor="middle" fill="#222222">Compliance</text>
+<text x="820.0" y="682.0" font-size="15" text-anchor="middle" fill="#222222">Admin</text>
+<ellipse cx="300" cy="90" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="94.8" font-size="14" text-anchor="middle" fill="#222222">Start verification</text>
+<ellipse cx="300" cy="160" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="164.8" font-size="14" text-anchor="middle" fill="#222222">Upload ID document</text>
+<ellipse cx="300" cy="230" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="234.8" font-size="14" text-anchor="middle" fill="#222222">Capture selfie</text>
+<ellipse cx="300" cy="300" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="304.8" font-size="14" text-anchor="middle" fill="#222222">Enroll &amp; verify voice</text>
+<ellipse cx="300" cy="385" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="389.8" font-size="14" text-anchor="middle" fill="#222222">Take AI verification call</text>
+<ellipse cx="300" cy="480" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="484.8" font-size="14" text-anchor="middle" fill="#222222">View decision</text>
+<ellipse cx="300" cy="550" rx="108" ry="26" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="300.0" y="554.8" font-size="14" text-anchor="middle" fill="#222222">Download report</text>
+<ellipse cx="590" cy="160" rx="100" ry="28" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="155.8" font-size="14" text-anchor="middle" fill="#222222">Extract document</text>
+<text x="590.0" y="173.7" font-size="14" text-anchor="middle" fill="#222222">fields (OCR)</text>
+<ellipse cx="590" cy="230" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="234.8" font-size="14" text-anchor="middle" fill="#222222">Match face</text>
+<ellipse cx="590" cy="300" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="304.8" font-size="14" text-anchor="middle" fill="#222222">Match speaker</text>
+<ellipse cx="590" cy="350" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="354.8" font-size="14" text-anchor="middle" fill="#222222">Transcribe answer</text>
+<ellipse cx="590" cy="415" rx="100" ry="28" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="410.8" font-size="14" text-anchor="middle" fill="#222222">Phrase questions &amp;</text>
+<text x="590.0" y="428.7" font-size="14" text-anchor="middle" fill="#222222">judge free text</text>
+<ellipse cx="590" cy="480" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="484.8" font-size="14" text-anchor="middle" fill="#222222">Compute decision</text>
+<ellipse cx="590" cy="575" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="579.8" font-size="14" text-anchor="middle" fill="#222222">View dashboard</text>
+<ellipse cx="590" cy="640" rx="100" ry="24" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="644.8" font-size="14" text-anchor="middle" fill="#222222">Filter sessions</text>
+<ellipse cx="590" cy="706" rx="100" ry="28" fill="white" stroke="#222222" stroke-width="1.5"/>
+<text x="590.0" y="701.8" font-size="14" text-anchor="middle" fill="#222222">Inspect session &amp;</text>
+<text x="590.0" y="719.7" font-size="14" text-anchor="middle" fill="#222222">audit trail</text>
+<path d="M96.0,317.0 L192.0,90.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,160.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,230.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,300.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,385.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,480.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M96.0,317.0 L192.0,550.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M804.0,607.0 L690.0,575.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M804.0,607.0 L690.0,640.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M804.0,607.0 L690.0,706.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M806.0,327.0 L690.0,160.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M806.0,333.0 L690.0,415.0" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M408.0,160.0 L490.0,160.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="420.2" y="143.8" width="57.7" height="15.0" fill="white"/>
+<text x="449.0" y="154.0" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,230.0 L490.0,230.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="420.2" y="213.8" width="57.7" height="15.0" fill="white"/>
+<text x="449.0" y="224.0" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,300.0 L490.0,300.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="420.2" y="283.8" width="57.7" height="15.0" fill="white"/>
+<text x="449.0" y="294.0" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,385.0 L490.0,300.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="438.2" y="313.6" width="57.7" height="15.0" fill="white"/>
+<text x="467.0" y="323.8" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,385.0 L490.0,350.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="438.2" y="353.6" width="57.7" height="15.0" fill="white"/>
+<text x="467.0" y="363.8" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,385.0 L490.0,415.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="438.2" y="400.4" width="57.7" height="15.0" fill="white"/>
+<text x="467.0" y="410.6" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M408.0,480.0 L490.0,480.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="420.2" y="463.8" width="57.7" height="15.0" fill="white"/>
+<text x="449.0" y="474.0" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«include»</text>
+<path d="M590.0,616.0 L590.0,599.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="615.9" y="601.3" width="52.2" height="15.0" fill="white"/>
+<text x="642.0" y="611.5" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«extend»</text>
+<path d="M590.0,678.0 L590.0,664.0" fill="none" stroke="#222222" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="615.9" y="664.8" width="52.2" height="15.0" fill="white"/>
+<text x="642.0" y="675.0" font-size="12" text-anchor="middle" fill="#222222" font-style="italic">«extend»</text>
+</svg>

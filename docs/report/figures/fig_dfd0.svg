@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Times New Roman, Liberation Serif, serif">
+<title>DFD level 0</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M10,0 L0,5 L10,10 z" fill="#222222"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222222" stroke-width="1.5"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="white" stroke="#222222" stroke-width="1.3"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<circle cx="450" cy="285" r="118" fill="white" stroke="#222222" stroke-width="2"/>
+<text x="450.0" y="263.0" font-size="16" text-anchor="middle" fill="#222222" font-weight="bold">0</text>
+<text x="450.0" y="287.0" font-size="14.5" text-anchor="middle" fill="#222222">OpenKYC</text>
+<text x="450.0" y="305.0" font-size="14.5" text-anchor="middle" fill="#222222">multi-modal identity</text>
+<text x="450.0" y="323.0" font-size="14.5" text-anchor="middle" fill="#222222">verification system</text>
+<rect x="20" y="245" width="130" height="80" rx="2" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<text x="85.0" y="289.8" font-size="14" text-anchor="middle" fill="#222222">Applicant</text>
+<rect x="750" y="245" width="130" height="80" rx="2" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<text x="815.0" y="280.8" font-size="14" text-anchor="middle" fill="#222222">Compliance</text>
+<text x="815.0" y="298.7" font-size="14" text-anchor="middle" fill="#222222">Admin</text>
+<rect x="385" y="20" width="130" height="54" rx="2" fill="#F2F2F2" stroke="#222222" stroke-width="1.5"/>
+<text x="450.0" y="42.8" font-size="14" text-anchor="middle" fill="#222222">Google Gemini</text>
+<text x="450.0" y="60.7" font-size="14" text-anchor="middle" fill="#222222">API</text>
+<path d="M150.0,265.0 L333.7,265.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M333.7,305.0 L150.0,305.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="240.0" y="237.2" font-size="12.5" text-anchor="middle" fill="#222222">ID image, selfie,</text>
+<text x="240.0" y="253.2" font-size="12.5" text-anchor="middle" fill="#222222">voice samples, answers</text>
+<text x="240.0" y="327.2" font-size="12.5" text-anchor="middle" fill="#222222">Extracted fields, scores,</text>
+<text x="240.0" y="343.2" font-size="12.5" text-anchor="middle" fill="#222222">call questions, decision</text>
+<path d="M750.0,265.0 L566.3,265.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M566.3,305.0 L750.0,305.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="660.0" y="237.2" font-size="12.5" text-anchor="middle" fill="#222222">Admin key,</text>
+<text x="660.0" y="253.2" font-size="12.5" text-anchor="middle" fill="#222222">session filters</text>
+<text x="660.0" y="327.2" font-size="12.5" text-anchor="middle" fill="#222222">Session list, statistics,</text>
+<text x="660.0" y="343.2" font-size="12.5" text-anchor="middle" fill="#222222">audit trail</text>
+<path d="M425.0,74.0 L425.0,169.7" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M475.0,169.7 L475.0,74.0" fill="none" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="417.0" y="106.2" font-size="12.5" text-anchor="end" fill="#222222">ID image (OCR),</text>
+<text x="417.0" y="122.2" font-size="12.5" text-anchor="end" fill="#222222">question prompt,</text>
+<text x="417.0" y="138.2" font-size="12.5" text-anchor="end" fill="#222222">answer to judge</text>
+<text x="483.0" y="106.2" font-size="12.5" text-anchor="start" fill="#222222">Structured fields,</text>
+<text x="483.0" y="122.2" font-size="12.5" text-anchor="start" fill="#222222">phrased questions,</text>
+<text x="483.0" y="138.2" font-size="12.5" text-anchor="start" fill="#222222">verdict</text>
+<text x="450.0" y="500.0" font-size="13" text-anchor="middle" fill="#222222" font-style="italic">Raw images and audio are processed in memory only and never persisted.</text>
+</svg>
