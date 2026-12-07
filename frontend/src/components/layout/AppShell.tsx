@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Check, Copy, PanelRight } from 'lucide-react';
-import { Badge, Button } from '../ui';
+import { Badge, Button, cn } from '../ui';
 
 export interface AppShellProps {
   sessionId: string | null;
+  /** Which top-level view is active (drives the nav and hides verification-only chrome). */
+  view?: 'verify' | 'admin';
   inspectorOpen: boolean;
   onToggleInspector: () => void;
   /** Left column (sidebar). When omitted the main content is centered full-width. */
@@ -14,7 +16,7 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ sessionId, inspectorOpen, onToggleInspector, sidebar, mobileProgress, children }: AppShellProps) {
+export function AppShell({ sessionId, view = 'verify', inspectorOpen, onToggleInspector, sidebar, mobileProgress, children }: AppShellProps) {
   const [copied, setCopied] = useState(false);
 
   const copy = () => {
@@ -35,9 +37,24 @@ export function AppShell({ sessionId, inspectorOpen, onToggleInspector, sidebar,
             <span className="hidden h-4 w-px bg-line sm:block" />
             <span className="hidden text-xs text-ink-faint sm:block">Identity Verification</span>
           </div>
+          <nav aria-label="Primary" className="flex rounded-lg border border-line bg-surface p-0.5 text-xs font-medium">
+            {([['verify', 'Verify', '#/'], ['admin', 'Dashboard', '#/admin']] as const).map(([id, label, href]) => (
+              <a
+                key={id}
+                href={href}
+                aria-current={view === id ? 'page' : undefined}
+                className={cn(
+                  'rounded-md px-3 py-1 transition-colors',
+                  view === id ? 'bg-surface-2 text-ink' : 'text-ink-muted hover:text-ink',
+                )}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <Badge tone="warning" dot className="hidden sm:inline-flex">Demo environment</Badge>
-            {sessionId && (
+            {view === 'verify' && sessionId && (
               <button
                 type="button"
                 onClick={copy}
@@ -49,6 +66,7 @@ export function AppShell({ sessionId, inspectorOpen, onToggleInspector, sidebar,
                 {copied ? <Check aria-hidden className="size-3 text-emerald-300" /> : <Copy aria-hidden className="size-3" />}
               </button>
             )}
+            {view === 'verify' && (
             <Button
               size="sm"
               variant="secondary"
@@ -59,12 +77,13 @@ export function AppShell({ sessionId, inspectorOpen, onToggleInspector, sidebar,
             >
               Inspector
             </Button>
+            )}
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-        {sidebar ? (
+        {sidebar && view === 'verify' ? (
           <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
             <aside className="hidden lg:block">
               <div className="sticky top-24">{sidebar}</div>

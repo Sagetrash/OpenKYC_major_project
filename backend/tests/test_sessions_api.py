@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.api.v1.sessions import router
+from backend.core.config import settings
 from backend.db.database import SessionLocal, init_db
 from backend.db.models import VerificationSession
 
@@ -83,3 +84,37 @@ def test_list_and_stats():
 def test_404():
     assert client.post("/api/v1/sessions/nope/finalize").status_code == 404
     assert client.get("/api/v1/sessions/nope").status_code == 404
+
+
+def test_admin_key_required_when_set(monkeypatch):
+    monkeypatch.setattr(settings, "ADMIN_API_KEY", "s3cret")
+    for path in ("/api/v1/sessions", "/api/v1/sessions/stats"):
+        r = client.get(path)
+        assert r.status_code == 401 and r.json() == {"detail": "Admin key required"}
+        assert client.get(path, headers={"X-Admin-Key": "wrong"}).status_code == 401
+        assert client.get(path, headers={"X-Admin-Key": "s3cret"}).status_code == 200
+    # verification flow stays open
+    sid = _new()
+    assert client.get(f"/api/v1/sessions/{sid}").status_code == 200
+    assert client.post(f"/api/v1/sessions/{sid}/finalize").status_code == 200
+
+
+def test_admin_open_when_key_unset(monkeypatch):
+    monkeypatch.setattr(settings, "ADMIN_API_KEY", "")
+    assert client.get("/api/v1/sessions").status_code == 200
+    assert client.get("/api/v1/sessions/stats").status_code == 200
+
+
+def test_stats_extended_fields():
+    sid = _new()
+    _fill(sid)
+    client.post(f"/api/v1/sessions/{sid}/finalize")
+    j = client.get("/api/v1/sessions/stats").json()
+    days = j["decisions_last_7_days"]
+    assert len(days) == 7
+    assert days == sorted(days, key=lambda d: d["date"])
+    assert all(set(d) == {"date", "approved", "manual_review", "rejected"} for d in days)
+    assert days[-1]["approved"] >= 1
+    avg = j["average_component_scores"]
+    assert set(avg) == {"face_similarity", "voice_similarity", "call_score", "document_confidence"}
+    assert avg["face_similarity"] is not None and avg["call_score"] is not None

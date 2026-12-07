@@ -36,6 +36,10 @@ class Settings(BaseModel):
     # A *failed* liveness check always rejects, regardless of this flag.
     LIVENESS_REQUIRED: bool = os.getenv("LIVENESS_REQUIRED", "false").lower() in ("1", "true", "yes")
 
+    # --- Admin dashboard ---
+    # When non-empty, GET /sessions and /sessions/stats require header X-Admin-Key. Empty = open (local dev).
+    ADMIN_API_KEY: str = os.getenv("ADMIN_API_KEY", "")
+
     # --- Gemini ---
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     OCR_MODEL_NAME: str = os.getenv("OCR_MODEL_NAME", "gemini-3.1-flash-lite")

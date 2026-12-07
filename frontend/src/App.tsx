@@ -11,6 +11,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AppShell, CompactProgress, InspectorDrawer, VerificationSidebar } from './components/layout';
 import { Alert, Button } from './components/ui';
 import { Landing } from './landing/Landing';
+import { AdminDashboard } from './admin/AdminDashboard';
+
+const isAdminHash = () => window.location.hash.startsWith('#/admin');
 
 function App() {
   const [currentStep, setCurrentStep] = useState<StepId>('document');
@@ -22,8 +25,15 @@ function App() {
   const [phase, setPhase] = useState<'landing' | 'verify'>('landing');
   const [refreshKey, setRefreshKey] = useState(0);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(isAdminHash);
   const reduceMotion = useReducedMotion();
   const { detail } = useSessionDetail(sessionId, refreshKey);
+
+  useEffect(() => {
+    const onHash = () => setIsAdmin(isAdminHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const goTo = (step: StepId) => {
     setCurrentStep(step);
@@ -93,12 +103,15 @@ function App() {
     <>
       <AppShell
         sessionId={sessionId}
+        view={isAdmin ? 'admin' : 'verify'}
         inspectorOpen={inspectorOpen}
         onToggleInspector={() => setInspectorOpen((o) => !o)}
         sidebar={phase === 'verify' ? <VerificationSidebar currentStep={currentStep} detail={detail} /> : undefined}
         mobileProgress={phase === 'verify' ? <CompactProgress currentStep={currentStep} /> : undefined}
       >
-        {phase === 'landing' ? (
+        {isAdmin ? (
+          <AdminDashboard />
+        ) : phase === 'landing' ? (
           <Landing
             onStart={() => setPhase('verify')}
             starting={starting}
@@ -132,7 +145,7 @@ function App() {
           </>
         )}
       </AppShell>
-      <InspectorDrawer open={inspectorOpen} onClose={closeInspector} sessionId={sessionId} detail={detail} />
+      <InspectorDrawer open={inspectorOpen && !isAdmin} onClose={closeInspector} sessionId={sessionId} detail={detail} />
     </>
   );
 }
