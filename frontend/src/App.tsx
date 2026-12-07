@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StepId, ExtractedDocumentData } from './types';
-import { StepIndicator } from './components/StepIndicator';
 import { DocumentStep } from './steps/DocumentStep';
 import { SelfieStep } from './steps/SelfieStep';
 import { VoiceStep } from './steps/VoiceStep';
 import { CallStep } from './steps/CallStep';
 import { ResultStep } from './steps/ResultStep';
 import { createSession } from './lib/api';
+import { useSessionDetail } from './lib/session';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AppShell, CompactProgress, InspectorDrawer, VerificationSidebar } from './components/layout';
+import { Alert, Button } from './components/ui';
+import { Landing } from './landing/Landing';
 
 function App() {
   const [currentStep, setCurrentStep] = useState<StepId>('document');
@@ -14,6 +18,17 @@ function App() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [docData, setDocData] = useState<ExtractedDocumentData | null>(null);
   const [idFile, setIdFile] = useState<File | null>(null);
+  const [phase, setPhase] = useState<'landing' | 'verify'>('landing');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const { detail } = useSessionDetail(sessionId, refreshKey);
+
+  const goTo = (step: StepId) => {
+    setCurrentStep(step);
+    setRefreshKey((k) => k + 1);
+  };
+  const closeInspector = useCallback(() => setInspectorOpen(false), []);
 
   const startNewSession = useCallback(async () => {
     setSessionError(null);
@@ -40,11 +55,13 @@ function App() {
   const handleDocumentComplete = (data: ExtractedDocumentData, _portrait: string | null, file: File) => {
     setDocData(data);
     setIdFile(file);
-    setCurrentStep('selfie');
+    goTo('selfie');
   };
 
   const handleReset = () => {
     setCurrentStep('document');
+    setPhase('landing');
+    setRefreshKey((k) => k + 1);
     setDocData(null);
     setIdFile(null);
     void startNewSession();
@@ -55,11 +72,11 @@ function App() {
       case 'document':
         return <DocumentStep sessionId={sessionId} onComplete={handleDocumentComplete} />;
       case 'selfie':
-        return <SelfieStep idFile={idFile} sessionId={sessionId} onComplete={() => setCurrentStep('voice')} />;
+        return <SelfieStep idFile={idFile} sessionId={sessionId} onComplete={() => goTo('voice')} />;
       case 'voice':
-        return <VoiceStep sessionId={sessionId} onComplete={() => setCurrentStep('call')} />;
+        return <VoiceStep sessionId={sessionId} onComplete={() => goTo('call')} />;
       case 'call':
-        return <CallStep sessionId={sessionId} docData={docData} onComplete={() => setCurrentStep('result')} />;
+        return <CallStep sessionId={sessionId} docData={docData} onComplete={() => goTo('result')} />;
       case 'result':
         return <ResultStep sessionId={sessionId} onReset={handleReset} />;
       default:
@@ -67,40 +84,53 @@ function App() {
     }
   };
 
+  const starting = !sessionId && !sessionError;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-indigo-500/30">
-      <header className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="KYC Logo" className="w-10 h-10" />
-            <span className="font-bold text-xl tracking-tight text-white">
-              OpenKYC <span className="text-indigo-400">Platform</span>
-            </span>
-          </div>
-          {sessionId && (
-            <span className="hidden sm:inline text-xs font-mono text-slate-500" title="Verification session ID">
-              session {sessionId.slice(0, 8)}
-            </span>
-          )}
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {sessionError && (
-          <div className="max-w-3xl mx-auto mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 flex items-center justify-between gap-4">
-            <span>Verification server unavailable: {sessionError}</span>
-            <button onClick={() => void startNewSession()} className="underline shrink-0">Retry</button>
-          </div>
+    <>
+      <AppShell
+        sessionId={sessionId}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={() => setInspectorOpen((o) => !o)}
+        sidebar={phase === 'verify' ? <VerificationSidebar currentStep={currentStep} detail={detail} /> : undefined}
+        mobileProgress={phase === 'verify' ? <CompactProgress currentStep={currentStep} /> : undefined}
+      >
+        {phase === 'landing' ? (
+          <Landing
+            onStart={() => setPhase('verify')}
+            starting={starting}
+            error={sessionError}
+            onRetry={() => void startNewSession()}
+          />
+        ) : (
+          <>
+            {sessionError && (
+              <Alert
+                tone="danger"
+                title="Verification server unavailable"
+                className="mb-6"
+                action={<Button size="sm" variant="secondary" onClick={() => void startNewSession()}>Retry</Button>}
+              >
+                {sessionError}
+              </Alert>
+            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
+                transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+                className="flex justify-center"
+              >
+                {renderStep()}
+              </motion.div>
+            </AnimatePresence>
+          </>
         )}
-        <div className="mb-10 max-w-3xl mx-auto">
-          <StepIndicator currentStep={currentStep} />
-        </div>
-
-        <div className="flex justify-center">
-          {renderStep()}
-        </div>
-      </main>
-    </div>
+      </AppShell>
+      <InspectorDrawer open={inspectorOpen} onClose={closeInspector} sessionId={sessionId} detail={detail} />
+    </>
   );
 }
 
