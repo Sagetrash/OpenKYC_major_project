@@ -15,6 +15,7 @@ in
 Submitted By:
 
 Ayush Sharma (23BCON1435)
+Yash Sharma (23BCON1434)
 
 Under the Supervision of
 
@@ -29,16 +30,14 @@ Session: 2025–26
 
 # DECLARATION
 
-<!-- switch to "we" if submitted by a team -->
-
-I, Ayush Sharma, certify that the major project work embodied in this report, entitled "OpenKYC: A Multi-Modal Biometric Identity Verification Platform with an AI-Driven Verification Call", is my own bona fide work, carried out by me under the supervision of [GUIDE NAME] ([GUIDE DESIGNATION]) in the Department of Computer Science and Engineering, JECRC University, Jaipur. The work is original and has not been submitted earlier, as a whole or in part, for the award of any degree or diploma at this or any other institution or university in India or abroad. All third-party libraries, models, datasets and publications used in the work have been acknowledged in the text and in the list of references.
+We, Ayush Sharma and Yash Sharma, certify that the major project work embodied in this report, entitled "OpenKYC: A Multi-Modal Biometric Identity Verification Platform with an AI-Driven Verification Call", is our own bona fide work, carried out by us under the supervision of [GUIDE NAME] ([GUIDE DESIGNATION]) in the Department of Computer Science and Engineering, JECRC University, Jaipur. The work is original and has not been submitted earlier, as a whole or in part, for the award of any degree or diploma at this or any other institution or university in India or abroad. All third-party libraries, models, datasets and publications used in the work have been acknowledged in the text and in the list of references.
 
 Date: [DATE]
 Place: Jaipur
 
-Signature of Student
-Ayush Sharma
-(Reg. No. 23BCON1435)
+Signature of Students
+Ayush Sharma (Reg. No. 23BCON1435)
+Yash Sharma (Reg. No. 23BCON1434)
 
 Counter Signature
 [GUIDE NAME] (Guide)
@@ -47,7 +46,7 @@ Counter Signature
 
 # CERTIFICATE
 
-This is to certify that the Major Project titled "OpenKYC: A Multi-Modal Biometric Identity Verification Platform with an AI-Driven Verification Call" has been successfully completed by Ayush Sharma, Reg. No. 23BCON1435, under my supervision during the VII Semester of B.Tech. (CSE), JECRC University, Jaipur, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering.
+This is to certify that the Major Project titled "OpenKYC: A Multi-Modal Biometric Identity Verification Platform with an AI-Driven Verification Call" has been successfully completed by Ayush Sharma (Reg. No. 23BCON1435) and Yash Sharma (Reg. No. 23BCON1434) under my supervision during the VII Semester of B.Tech. (CSE), JECRC University, Jaipur, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering.
 
 (Project Guide Signature)
 Name: [GUIDE NAME]
@@ -66,12 +65,12 @@ Date: [DATE]
 
 # ACKNOWLEDGEMENT
 
-I express my sincere gratitude to my project guide, [GUIDE NAME], [GUIDE DESIGNATION], for the direction, patient reviews and candid feedback that shaped this work from the first proposal to the final report. I am thankful to [HOD NAME], Head of the Department of Computer Science and Engineering, and to the faculty of the department for providing the academic environment and the facilities needed to complete the project.
+We express our sincere gratitude to our project guide, [GUIDE NAME], [GUIDE DESIGNATION], for the direction, patient reviews and candid feedback that shaped this work from the first proposal to the final report. We are thankful to [HOD NAME], Head of the Department of Computer Science and Engineering, and to the faculty of the department for providing the academic environment and the facilities needed to complete the project.
 
-I also thank JECRC University, Jaipur, for giving undergraduate students the opportunity to take up a substantial engineering project, and my classmates and friends who volunteered to test the application and pointed out problems that I would otherwise have missed. This project depends heavily on open-source software and on free public documentation; I am grateful to the maintainers and researchers who make such work available. Finally, I thank my family for their constant support and encouragement.
+We also thank JECRC University, Jaipur, for giving undergraduate students the opportunity to take up a substantial engineering project, and our classmates and friends who volunteered to test the application and pointed out problems that we would otherwise have missed. This project depends heavily on open-source software and on free public documentation; we are grateful to the maintainers and researchers who make such work available. Finally, we thank our families for their constant support and encouragement.
 
-Ayush Sharma
-23BCON1435
+Ayush Sharma (23BCON1435)
+Yash Sharma (23BCON1434)
 
 ---
 
