@@ -24,3 +24,5 @@ test.html
 # local tooling
 .claude/
 docs/report/screenshots/raw/
+backend/evaluation/data/
+backend/evaluation/results/
