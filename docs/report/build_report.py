@@ -517,7 +517,7 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
     tp_line("COMPUTER SCIENCE AND ENGINEERING", 14, bold=True, after=36)
 
     tp_line("Submitted By:", 12, bold=True, after=4)
-    tp_line("[STUDENT NAME] ([REGISTRATION NO])", 12, after=28)
+    tp_line("Ayush Sharma (23BCON1435)", 12, after=28)
 
     tp_line("Under the Supervision of", 12, bold=True, after=4)
     tp_line("[GUIDE NAME]", 12, bold=True, after=2)

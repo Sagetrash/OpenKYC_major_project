@@ -213,8 +213,8 @@ def main() -> None:
     ], align=PP_ALIGN.CENTER)
     set_text_tnr(s1.shapes[2], [
         ("Submitted By:", 14, True, ACCENT),
-        ("[STUDENT NAME]", 14, True, INK),
-        ("([REGISTRATION NO])", 13, False, INK),
+        ("Ayush Sharma", 14, True, INK),
+        ("(23BCON1435)", 13, False, INK),
     ], align=PP_ALIGN.LEFT)
     set_text_tnr(s1.shapes[4], [
         ("Under the Supervision of:", 14, True, ACCENT),
@@ -391,7 +391,7 @@ def main() -> None:
     s15 = new_slide("Roles & Responsibilities", "Project ownership and module responsibilities", 15)
     add_table(s15, 0.55, 1.55, 12.2, 4.6, [
         ["Member", "Registration No.", "Assigned Modules & Responsibilities"],
-        ["[STUDENT NAME]", "[REGISTRATION NO]", "Architecture, FastAPI backend, biometric pipelines, AI call, decision engine, React UI, testing & documentation"],
+        ["Ayush Sharma", "23BCON1435", "Architecture, FastAPI backend, biometric pipelines, AI call, decision engine, React UI, testing & documentation"],
         ["[MEMBER 2 NAME (if applicable)]", "[REG NO 2]", "[TO BE FILLED IF TEAM PROJECT — otherwise remove row]"],
     ], font_sz=13.5)
 
