@@ -218,8 +218,8 @@ def main() -> None:
     ], align=PP_ALIGN.LEFT)
     set_text_tnr(s1.shapes[4], [
         ("Under the Supervision of:", 14, True, ACCENT),
-        ("[GUIDE NAME]", 14, True, INK),
-        ("[GUIDE DESIGNATION]", 13, False, INK),
+        ("Mr. Abhinav Kumar", 14, True, INK),
+        ("Assistant Professor", 13, False, INK),
     ], align=PP_ALIGN.LEFT)
     s1.shapes[5].left = Inches(1.2)
     s1.shapes[5].width = Inches(8.4)
@@ -391,8 +391,8 @@ def main() -> None:
     s15 = new_slide("Roles & Responsibilities", "Project ownership and module responsibilities", 15)
     add_table(s15, 0.55, 1.55, 12.2, 4.6, [
         ["Member", "Registration No.", "Assigned Modules & Responsibilities"],
-        ["Ayush Sharma", "23BCON1435", "[RESPONSIBILITIES TO BE CONFIRMED]"],
-        ["Yash Sharma", "23BCON1434", "[RESPONSIBILITIES TO BE CONFIRMED]"],
+        ["Ayush Sharma", "23BCON1435", "Back end: FastAPI services, document OCR, face and voice biometrics, AI verification call and Whisper STT, decision engine, database and audit trail, deployment"],
+        ["Yash Sharma", "23BCON1434", "Front end: React verification console, camera and audio capture, voice activity detection, admin dashboard, light/dark theme, UI testing"],
     ], font_sz=13.5)
 
     # --- Slide 16: Implementation - Backend ---

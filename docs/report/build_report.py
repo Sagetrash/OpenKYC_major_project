@@ -521,8 +521,8 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
     tp_line("Yash Sharma (23BCON1434)", 12, after=26)
 
     tp_line("Under the Supervision of", 12, bold=True, after=4)
-    tp_line("[GUIDE NAME]", 12, bold=True, after=2)
-    tp_line("([GUIDE DESIGNATION])", 12, after=42)
+    tp_line("Mr. Abhinav Kumar", 12, bold=True, after=2)
+    tp_line("(Assistant Professor)", 12, after=42)
 
     tp_line("Department of Computer Science and Engineering", 13, bold=True, after=4)
     tp_line("JECRC University, Jaipur", 13, bold=True, after=4)
