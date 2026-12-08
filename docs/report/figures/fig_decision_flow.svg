@@ -13,7 +13,7 @@
 <rect x="210" y="80" width="166" height="104" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
 <text x="293.0" y="113.0" font-size="12" text-anchor="middle" fill="#222222" font-weight="bold">Face (w = 0.30)</text>
 <text x="293.0" y="128.4" font-size="12" text-anchor="middle" fill="#222222">Piecewise linear:</text>
-<text x="293.0" y="143.8" font-size="12" text-anchor="middle" fill="#222222">(0.0, 0) -&gt; (0.20, 60)</text>
+<text x="293.0" y="143.8" font-size="12" text-anchor="middle" fill="#222222">(0.0, 0) -&gt; (0.30, 60)</text>
 <text x="293.0" y="159.1" font-size="12" text-anchor="middle" fill="#222222">-&gt; (0.45, 100)</text>
 <rect x="387" y="80" width="166" height="104" rx="6" fill="white" stroke="#222222" stroke-width="1.5"/>
 <text x="470.0" y="113.0" font-size="12" text-anchor="middle" fill="#222222" font-weight="bold">Voice (w = 0.20)</text>

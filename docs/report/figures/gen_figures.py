@@ -503,7 +503,7 @@ def fig_decision_flow():
     s.text(470, 66, "Step 1: Per-vector normalisation to 0–100 scale", 14, bold=True)
     vecs = [
         ("Document (w = 0.20)", ["100(0.6 c + 0.4 f/5)", "− 15 if no portrait", "clamped to [0, 100]"]),
-        ("Face (w = 0.30)", ["Piecewise linear:", "(0.0, 0) -> (0.20, 60)", "-> (0.45, 100)"]),
+        ("Face (w = 0.30)", ["Piecewise linear:", "(0.0, 0) -> (0.30, 60)", "-> (0.45, 100)"]),
         ("Voice (w = 0.20)", ["Piecewise linear:", "(0.30, 0) -> (0.65, 60)", "-> (0.85, 100)"]),
         ("AI Call (w = 0.20)", ["0.7 q + 0.3 g_voice(v̄)", "(or q if no call audio)", "clamped to [0, 100]"]),
         ("Liveness (w = 0.10)", ["Direct score [0, 100]", "Optional unless", "LIVENESS_REQUIRED"]),

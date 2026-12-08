@@ -14,7 +14,7 @@ Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** acro
 
 | Group | Test file & cases | Count | What is verified | Status |
 |---|---|---|---|---|
-| Calibration knots | `test_decision.py` (`test_face_knots`, `test_voice_knots`, `test_document_and_call`) | 3 | Piecewise-linear clamping, 60-point pass knots ($0.20, 0.65$), doc portrait penalty ($-15$), call voice blend | Pass |
+| Calibration knots | `test_decision.py` (`test_face_knots`, `test_voice_knots`, `test_document_and_call`) | 3 | Piecewise-linear clamping, 60-point pass knots ($0.30, 0.65$), doc portrait penalty ($-15$), call voice blend | Pass |
 | Weight fusion | `test_decision.py` (`test_full_approved`, `test_weight_renormalization_liveness_optional`, `test_missing_liveness_caps_when_required`) | 3 | Full 5-vector approval ($\ge 75$), weight renormalisation ($0.30/0.90$), `LIVENESS_REQUIRED` cap | Pass |
 | Hard rules & bands | `test_decision.py` (`test_expired_rejects`, `test_face_mismatch_rejects`, `test_liveness_fail_rejects`, `test_voice_mismatch_caps`, `test_low_call_caps`, `test_face_missing_caps_review`, `test_bands`, `test_all_missing_rejected`) | 8 | Reject overrides (expired, face, liveness), manual-review caps (voice, call $< 50$, missing step), band boundaries ($75/50$), empty session ($0$) | Pass |
 | Number normalisation | `test_call.py` (`test_normalize` × 6) | 6 | Spoken years/digits (`"nineteen ninety eight"` → `"1998"`, `"two thousand three"` → `"2003"`, `"twenty twenty four"` → `"2024"`) | Pass |
@@ -67,5 +67,5 @@ Threshold calibration on public datasets has not yet been executed. The planned 
 
 | Modality | Pipeline | Dataset | Current threshold | FAR | FRR | EER | Threshold at EER |
 |---|---|---|---|---|---|---|---|
-| Face | YuNet + SFace (128-d) | LFW [17] | $0.20$ | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` |
+| Face | YuNet + SFace (128-d) | LFW [17] | $0.30$ | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` |
 | Speaker | ECAPA-TDNN (192-d) | LibriSpeech [18] | $0.65$ | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` |

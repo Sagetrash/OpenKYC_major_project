@@ -7,7 +7,7 @@ interface SimilarityMeterProps {
   threshold?: number;
 }
 
-export const SimilarityMeter: React.FC<SimilarityMeterProps> = ({ similarity, match, threshold = 0.2 }) => {
+export const SimilarityMeter: React.FC<SimilarityMeterProps> = ({ similarity, match, threshold = 0.3 }) => {
   const pct = (v: number) => `${Math.max(0, Math.min(1, v)) * 100}%`;
   const tone = match ? 'success' : 'danger';
   return (

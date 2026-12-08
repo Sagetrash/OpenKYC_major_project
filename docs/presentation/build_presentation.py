@@ -328,7 +328,7 @@ def main() -> None:
         ("Detection:", "YuNet predicts bounding box and 5 facial landmarks."),
         ("Alignment:", "SFace.alignCrop maps landmarks to canonical pose."),
         ("Embedding:", "128-d feature vector compared via cosine similarity."),
-        ("Threshold:", "Default τ_face = 0.20 (configurable via FACE_REC_THRESHOLD)."),
+        ("Threshold:", "Default τ_face = 0.30 (configurable via FACE_REC_THRESHOLD)."),
     ], font_sz=14.5)
     add_card(s11, 6.85, 1.35, 5.9, 5.4, "Speaker Verification (ECAPA-TDNN)", [
         ("Audio Prep:", "Client resamples mic audio to 16 kHz mono 16-bit PCM WAV."),
@@ -428,7 +428,7 @@ def main() -> None:
     s21 = new_slide("Biometric Evaluation Protocol & Limitations", "Planned benchmark evaluation and honest system boundaries", 21)
     add_table(s21, 0.55, 1.35, 12.2, 1.9, [
         ["Modality", "Pipeline", "Dataset", "Threshold", "FAR", "FRR", "EER"],
-        ["Face", "YuNet + SFace (128-d)", "LFW", "0.20", "[TO BE FILLED]", "[TO BE FILLED]", "[TO BE FILLED]"],
+        ["Face", "YuNet + SFace (128-d)", "LFW", "0.30", "[TO BE FILLED]", "[TO BE FILLED]", "[TO BE FILLED]"],
         ["Speaker", "ECAPA-TDNN (192-d)", "LibriSpeech", "0.65", "[TO BE FILLED]", "[TO BE FILLED]", "[TO BE FILLED]"],
     ], font_sz=12)
     add_card(s21, 0.55, 3.55, 12.2, 3.25, "Key Limitations", [

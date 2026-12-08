@@ -28,6 +28,30 @@ MAX_FIG_H_IN = 4.1
 
 
 # --------------------------------------------------------------------------- XML helpers
+def new_numbering_restart(doc) -> int:
+    """Create a fresh w:num on the 'List Number' abstract numbering so each list restarts at 1."""
+    numbering = doc.part.numbering_part.element
+    style_num = doc.styles["List Number"].element.pPr.numPr.numId.val
+    abstract_id = next(
+        n.find(qn("w:abstractNumId")).get(qn("w:val"))
+        for n in numbering.findall(qn("w:num"))
+        if n.get(qn("w:numId")) == str(style_num)
+    )
+    new_id = max(int(n.get(qn("w:numId"))) for n in numbering.findall(qn("w:num"))) + 1
+    numbering.append(parse_xml(
+        f'<w:num {nsdecls("w")} w:numId="{new_id}"><w:abstractNumId w:val="{abstract_id}"/>'
+        f'<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>'
+    ))
+    return new_id
+
+
+def set_num_id(paragraph, num_id: int) -> None:
+    pPr = paragraph._p.get_or_add_pPr()
+    numPr = pPr.get_or_add_numPr()
+    numPr.get_or_add_ilvl().val = 0
+    numPr.get_or_add_numId().val = num_id
+
+
 def set_cell_shading(cell, fill_hex: str) -> None:
     shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
     cell._tc.get_or_add_tcPr().append(shading)
@@ -70,7 +94,7 @@ def repeat_header_row(row) -> None:
 def add_page_number_field(paragraph, fmt: str = "decimal") -> None:
     run = paragraph.add_run()
     run.font.name = BODY_FONT
-    run.font.size = Pt(11)
+    run.font.size = Pt(12)
     fld1 = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
     instr = parse_xml(r'<w:instrText %s xml:space="preserve"> PAGE </w:instrText>' % nsdecls("w"))
     fld2 = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
@@ -97,15 +121,15 @@ def add_toc_entries(doc: docx.Document, entries: list[tuple[str, int, str]]) -> 
         p.paragraph_format.left_indent = Inches(0.22 * (level - 1))
         p.paragraph_format.space_before = Pt(1 if level == 1 else 0)
         p.paragraph_format.space_after = Pt(0.5)
-        p.paragraph_format.line_spacing = 1.05
-        p.paragraph_format.tab_stops.add_tab_stop(Inches(5.7), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT, docx.enum.text.WD_TAB_LEADER.DOTS)
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.tab_stops.add_tab_stop(Inches(5.5), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT, docx.enum.text.WD_TAB_LEADER.DOTS)
         r1 = p.add_run(title)
         r1.font.name = BODY_FONT
-        r1.font.size = Pt(10.5 if level == 1 else 9.5)
+        r1.font.size = Pt(12)
         r1.bold = (level == 1)
         r2 = p.add_run(f"\t{pg}")
         r2.font.name = BODY_FONT
-        r2.font.size = Pt(10.5 if level == 1 else 9.5)
+        r2.font.size = Pt(12)
         r2.bold = (level == 1)
 
 
@@ -277,15 +301,16 @@ def configure_document(doc: docx.Document) -> None:
     normal.paragraph_format.line_spacing = 1.5
     normal.paragraph_format.space_after = Pt(3)
 
-    for lvl, sz, before in ((1, 18, 0), (2, 16, 12), (3, 14, 12), (4, 12, 12)):
+    for lvl, sz, before in ((1, 16, 0), (2, 14, 12), (3, 12, 12), (4, 12, 12)):
         st = doc.styles[f"Heading {lvl}"]
         st.font.name = BODY_FONT
         st.font.size = Pt(sz)
         st.font.bold = True
         st.font.color.rgb = INK
         st.paragraph_format.space_before = Pt(before)
+        st.font.italic = False
         st.paragraph_format.space_after = Pt(3)
-        st.paragraph_format.line_spacing = 1.15
+        st.paragraph_format.line_spacing = 1.5
         st.paragraph_format.keep_with_next = True
 
 
@@ -408,7 +433,7 @@ def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = N
         p.paragraph_format.space_before = Pt(8)
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
-        r = p.add_run(caption)
+        r = p.add_run(caption.replace("`", ""))
         r.font.name = CAPTION_FONT
         r.font.size = Pt(10)
         r.bold = True
@@ -477,7 +502,7 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
         r.bold = bold
         r.italic = italic
 
-    tp_line("MAJOR PROJECT REPORT", 18, bold=True, before=18, after=10)
+    tp_line("MAJOR PROJECT REPORT", 16, bold=True, before=18, after=10)
     tp_line("on", 13, italic=True, after=10)
     tp_line(
         "OpenKYC: A Multi-Modal Biometric Identity Verification Platform\nwith an AI-Driven Verification Call",
@@ -511,7 +536,7 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
         p.paragraph_format.space_after = Pt(14)
         r = p.add_run(title)
         r.font.name = BODY_FONT
-        r.font.size = Pt(18)
+        r.font.size = Pt(16)
         r.bold = True
 
     # --- 2. Declaration ---
@@ -634,7 +659,7 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
             if page_break_before and first_h1:
                 doc.add_page_break()
             first_h1 = False
-            title = stripped[2:].strip()
+            title = stripped[2:].strip().upper()
             p = doc.add_heading(title, level=1)
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             i += 1
@@ -701,9 +726,11 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
 
         # Numbered list
         if re.match(r"^\d+\.\s+", stripped):
+            num_id = new_numbering_restart(doc)
             while i < n and re.match(r"^\d+\.\s+", lines[i].strip()):
                 item = re.sub(r"^\d+\.\s+", "", lines[i].strip())
                 p = doc.add_paragraph(style="List Number")
+                set_num_id(p, num_id)
                 p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
                 p.paragraph_format.line_spacing = 1.5
                 p.paragraph_format.space_after = Pt(4)
@@ -719,7 +746,7 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
             p.paragraph_format.first_line_indent = Inches(-0.35)
             p.paragraph_format.line_spacing = 1.35
             p.paragraph_format.space_after = Pt(5)
-            add_formatted_runs(p, stripped, base_size=11.5)
+            add_formatted_runs(p, stripped, base_size=12.0)
             i += 1
             continue
 
@@ -755,7 +782,7 @@ def add_front_lists(doc: docx.Document) -> None:
         p.paragraph_format.space_after = Pt(12)
         r = p.add_run(title)
         r.font.name = BODY_FONT
-        r.font.size = Pt(18)
+        r.font.size = Pt(16)
         r.bold = True
 
     # Parse FIGURE_PLAN.md for figures and tables
@@ -814,7 +841,7 @@ def collect_headings() -> list[tuple[str, int]]:
             if in_code:
                 continue
             if s.startswith("# "):
-                headings.append((s[2:].strip(), 1))
+                headings.append((s[2:].strip().upper(), 1))
             elif s.startswith("## "):
                 headings.append((s[3:].strip(), 2))
     return headings
@@ -855,6 +882,21 @@ def extract_toc_entries(pdf_path: Path) -> list[tuple[str, int, str]]:
     return entries
 
 
+def force_fonts(doc: docx.Document) -> None:
+    """Strip theme-font references (they override named fonts, giving Noto Sans headings) and
+    set ascii/hAnsi/cs/eastAsia explicitly on every rFonts element."""
+    roots = [doc.element, doc.styles.element]
+    for sec in doc.sections:
+        roots += [sec.footer._element, sec.first_page_footer._element]
+    for root in roots:
+        for rf in root.iter(qn("w:rFonts")):
+            name = rf.get(qn("w:ascii")) or rf.get(qn("w:hAnsi")) or BODY_FONT
+            for a in list(rf.attrib):
+                del rf.attrib[a]
+            for a in ("ascii", "hAnsi", "cs", "eastAsia"):
+                rf.set(qn("w:" + a), name)
+
+
 def build_docx(toc_entries: list[tuple[str, int, str]] | None = None) -> None:
     doc = docx.Document()
     configure_document(doc)
@@ -889,6 +931,7 @@ def build_docx(toc_entries: list[tuple[str, int, str]] | None = None) -> None:
     for fname, pb in chapters:
         render_markdown_file(doc, CONTENT_DIR / fname, page_break_before=pb)
 
+    force_fonts(doc)
     doc.save(OUT_DOCX)
     print(f"Saved {OUT_DOCX}")
 

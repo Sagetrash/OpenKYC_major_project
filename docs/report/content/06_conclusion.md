@@ -13,7 +13,7 @@ Table 6.1 maps each objective defined in Section 1.3 to the delivered artefact.
 | Objective | Summary of objective | Status and evidence |
 |---|---|---|
 | 1 | Template-free extraction of at least four ID fields plus country and expiry, and portrait cropping | Achieved (`ocr_service.py`, `crop_service.py`): extracts 6 fields + confidence via Gemini structured JSON; YuNet crops portrait with 20% padding. |
-| 2 | CPU-based one-to-one face verification with configurable threshold | Achieved (`face_service.py`): YuNet + SFace 128-d cosine similarity with `FACE_REC_THRESHOLD` (default $0.20$). |
+| 2 | CPU-based one-to-one face verification with configurable threshold | Achieved (`face_service.py`): YuNet + SFace 128-d cosine similarity with `FACE_REC_THRESHOLD` (default $0.30$). |
 | 3 | Text-independent speaker verification and session-scoped enrolment embedding | Achieved (`voice_service.py`): 80-band log-mel + ECAPA-TDNN 192-d cosine similarity (`VOICE_REC_THRESHOLD=0.65`); embedding reused in call and wiped on finalisation. |
 | 4 | Interactive 3-question AI call with server-side STT and injection-safe numeric grading | Achieved (`call_service.py`, `stt_service.py`): faster-whisper `base.en` on CPU; deterministic grading for year, month, and last-4; `<answer>`-fenced Gemini judge only for country/doctype. |
 | 5 | Weighted 0–100 trust score fusion and stricter-only hard rules | Achieved (`decision_service.py`): piecewise-linear calibration, weights (0.20/0.30/0.20/0.20/0.10), bands (75/50), and hard-rule overrides. |
@@ -27,7 +27,7 @@ An honest assessment of the delivered system highlights the following limitation
 
 1. **No liveness or anti-spoofing capture.** Although `decision_service.py` supports a `liveness` vector and `LIVENESS_REQUIRED`, the front end does not yet collect blink, head-turn, or passive presentation-attack signals. The system cannot detect printed photographs or replayed audio.
 2. **No document authenticity verification.** The OCR module reads printed text; it does not validate holograms, microprint, MRZ check digits, cryptographic signatures, or Aadhaar QR codes, nor does it query external issuer databases.
-3. **Unvalidated biometric thresholds.** The default thresholds ($\tau_{face}=0.20$, $\tau_{voice}=0.65$) and fusion weights were chosen on small development samples and have not yet been calibrated against LFW or LibriSpeech error-rate curves.
+3. **Unvalidated biometric thresholds.** The default thresholds ($\tau_{face}=0.30$, $\tau_{voice}=0.65$) and fusion weights were chosen on small development samples and have not yet been calibrated against LFW or LibriSpeech error-rate curves.
 4. **Cloud dependency for document reading and free-text judging.** Sending document images to the Gemini API introduces a third-party network dependency, free-tier rate limits, and cross-border data transfer.
 5. **English-only speech pipeline.** Both `base.en` Whisper weights and the question templates/number normaliser support English only.
 6. **Abandoned sessions retain transient PII.** Because `transient_*` columns are wiped only when `/finalize` is called, an abandoned `in_progress` session keeps its transient columns until finalised or manually removed.

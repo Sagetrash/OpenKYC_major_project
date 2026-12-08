@@ -31,7 +31,7 @@
 ## 4.3 Modules Description
 
 - **Document Processing (`ocr_service.py`, `crop_service.py`):** Sends the image to Gemini with `ExtractedDocumentData` schema validation; YuNet (score $\ge 0.6$, NMS $0.3$) crops the highest-scoring face with 20% padding. Records field count (out of 5) and expiry status.
-- **Face Verification (`face_service.py`):** Detects and aligns faces in both ID and selfie images via YuNet + SFace, comparing 128-d embeddings against `FACE_REC_THRESHOLD` (default `0.20`).
+- **Face Verification (`face_service.py`):** Detects and aligns faces in both ID and selfie images via YuNet + SFace, comparing 128-d embeddings against `FACE_REC_THRESHOLD` (default `0.30`).
 - **Voice Biometrics (`voice_service.py`):** Accepts two client-resampled 16 kHz mono WAV clips ($\ge 1$ s), extracts 192-d ECAPA-TDNN embeddings, compares via dot product against `VOICE_REC_THRESHOLD` (`0.65`), and stores the enrolment embedding transiently.
 - **AI Verification Call (`call_service.py`, `stt_service.py`, `CallStep.tsx`):** Selects up to 3 challenges (`year`, `last4`, `country`, `month`, `doctype`), phrases them with Gemini (15 s timeout, template fallback), transcribes speech with `faster-whisper` `base.en` (priority: `typed > server > browser`), grades answers, and re-checks speaker similarity.
 - **Decision Engine (`decision_service.py`):** Pure `evaluate(session)` function performing signal calibration, weighted fusion over completed vectors, band assignment, and stricter-only hard rules.
@@ -46,7 +46,7 @@ Face (128-d) and speaker (192-d, L2-normalised) embeddings are compared via cosi
 
 $$ s(\mathbf{a},\mathbf{b}) = \frac{\sum_{i=1}^{d} a_i b_i}{\sqrt{\sum_{i} a_i^2}\,\sqrt{\sum_{i} b_i^2}} \in [-1,1]. $$
 
-YuNet detects the highest-score face and 5 landmarks; SFace aligns and extracts `e_id` and `e_selfie`, returning `match = s >= 0.20` (lower than SFace's 0.363 clean-benchmark threshold to tolerate aged/compressed ID photos, pending dataset calibration).
+YuNet detects the highest-score face and 5 landmarks; SFace aligns and extracts `e_id` and `e_selfie`, returning `match = s >= 0.30` (lower than SFace's 0.363 clean-benchmark threshold to tolerate aged/compressed ID photos, pending dataset calibration).
 
 ### 4.4.2 Audio Preparation, Log-Mel Features & ECAPA-TDNN
 
@@ -62,7 +62,7 @@ The browser VAD (`vad.ts`) computes RMS $r = \sqrt{\frac{1}{N}\sum x_n^2}$ over 
 
 ### 4.4.4 Calibration, Weighted Fusion & Hard Rules
 
-Face and voice similarities map to 0–100 via piecewise-linear knots $(x_0,0) \to (\tau,60) \to (x_2,100)$: face $(0.0, 0.20, 0.45)$ and voice $(0.30, 0.65, 0.85)$ (Figure 4.2):
+Face and voice similarities map to 0–100 via piecewise-linear knots $(x_0,0) \to (\tau,60) \to (x_2,100)$: face $(0.0, 0.30, 0.45)$ and voice $(0.30, 0.65, 0.85)$ (Figure 4.2):
 
 $$ g(x)=\begin{cases} 0 & x\le x_0\\[2pt] 60\,\dfrac{x-x_0}{\tau-x_0} & x_0<x\le\tau\\[6pt] 60+40\,\dfrac{x-\tau}{x_2-\tau} & \tau<x\le x_2\\[6pt] 100 & x>x_2 . \end{cases} $$
 

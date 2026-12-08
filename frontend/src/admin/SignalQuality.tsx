@@ -12,7 +12,7 @@ interface Row {
 
 export function SignalQuality({ scores }: { scores: AdminStats['average_component_scores'] | undefined }) {
   const rows: Row[] = [
-    { label: 'Face similarity', value: scores?.face_similarity ?? null, max: 1, display: fixed(scores?.face_similarity), marker: 0.2 },
+    { label: 'Face similarity', value: scores?.face_similarity ?? null, max: 1, display: fixed(scores?.face_similarity), marker: 0.3 },
     { label: 'Voice similarity', value: scores?.voice_similarity ?? null, max: 1, display: fixed(scores?.voice_similarity), marker: 0.65 },
     { label: 'AI call score', value: scores?.call_score ?? null, max: 100, display: `${fixed(scores?.call_score, 1)} / 100` },
     { label: 'OCR confidence', value: scores?.document_confidence ?? null, max: 1, display: fixed(scores?.document_confidence) },

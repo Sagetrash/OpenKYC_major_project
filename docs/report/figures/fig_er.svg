@@ -100,10 +100,10 @@
 <path d="M628.0,87.5 L650.0,96.5" fill="none" stroke="#222222" stroke-width="1.6"/>
 <path d="M628.0,87.5 L650.0,87.5" fill="none" stroke="#222222" stroke-width="1.6"/>
 <path d="M620.0,79.5 L620.0,95.5" fill="none" stroke="#222222" stroke-width="1.6"/>
-<text x="560.0" y="77.5" font-size="13" text-anchor="middle" fill="#222222">1</text>
-<text x="590.0" y="109.5" font-size="13" text-anchor="middle" fill="#222222">N</text>
-<text x="560.0" y="49.8" font-size="12.5" text-anchor="middle" fill="#222222">has events</text>
-<text x="560.0" y="65.8" font-size="12.5" text-anchor="middle" fill="#222222">(ON DELETE CASCADE)</text>
+<text x="496.0" y="109.5" font-size="13" text-anchor="middle" fill="#222222">1</text>
+<text x="622.0" y="109.5" font-size="13" text-anchor="middle" fill="#222222">N</text>
+<text x="560.0" y="50.0" font-size="11.5" text-anchor="middle" fill="#222222">has events</text>
+<text x="560.0" y="64.8" font-size="11.5" text-anchor="middle" fill="#222222">(ON DELETE CASCADE)</text>
 <rect x="650" y="198.0" width="290" height="190" rx="6" fill="white" stroke="#222222" stroke-width="1.5" stroke-dasharray="5 3"/>
 <text x="795.0" y="220.0" font-size="13.5" text-anchor="middle" fill="#222222" font-weight="bold">event_type values</text>
 <text x="668.0" y="244.0" font-size="13" text-anchor="start" fill="#222222">session_created</text>
