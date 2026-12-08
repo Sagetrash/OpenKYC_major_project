@@ -2,7 +2,7 @@
 
 Originals live in docs/report/screenshots/raw/ (git-ignored, never committed).
 Redacted copies are written to docs/report/screenshots/.
-Manual regions come from redact_boxes.json: {"name.png": [[x, y, w, h], ...]} in image pixels.
+Config in redact_boxes.json: "_face_detect": [files to auto-blur faces in];\n"name.png": [[x, y, w, h], ...] regions to pixelate; "name.png#bars": solid redaction bars (image pixels).
 
 Run: backend/.venv/bin/python docs/report/redact_screenshots.py
 """
@@ -35,7 +35,8 @@ def main() -> None:
         img = cv2.imread(str(src))
         H, W = img.shape[:2]
         det = cv2.FaceDetectorYN.create(str(MODEL), "", (W, H), 0.5, 0.3, 5000)
-        _, faces = det.detect(img)
+        # Only screens that actually show faces; avoids false positives on UI panels
+        _, faces = det.detect(img) if src.name in boxes.get("_face_detect", []) else (None, None)
         n = 0
         for f in faces if faces is not None else []:
             x, y, w, h = map(int, f[:4])

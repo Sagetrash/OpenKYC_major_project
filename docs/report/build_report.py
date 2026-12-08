@@ -392,6 +392,8 @@ def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None
     rows_cnt = (len(imgs) + 1) // 2
     tbl = doc.add_table(rows=rows_cnt, cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for row in tbl.rows:
+        prevent_row_split(row)  # keep each screenshot with its caption on one page
     for idx, (alt, rel_path) in enumerate(imgs):
         r_i, c_i = divmod(idx, 2)
         cell = tbl.cell(r_i, c_i)
@@ -404,6 +406,7 @@ def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.keep_with_next = True
         if cand.exists():
             p.add_run().add_picture(str(cand), width=Inches(2.5))
         else:

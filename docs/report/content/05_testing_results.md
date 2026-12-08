@@ -39,19 +39,19 @@ Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** acro
 
 ## 5.3 Output Screenshots
 
-Figures 5.1 to 5.11 are placeholders for the captured UI screens (`docs/report/screenshots/<name>.png`).
+Figures 5.1 to 5.11 show the application screens captured from a complete local verification run and the administrator console.
 
-![Figure 5.1: Landing screen (`docs/report/screenshots/landing.png`)](../screenshots/landing.png)
-![Figure 5.2: Document upload & OCR (`docs/report/screenshots/document.png`)](../screenshots/document.png)
-![Figure 5.3: Live selfie capture (`docs/report/screenshots/selfie.png`)](../screenshots/selfie.png)
-![Figure 5.4: Face verification result (`docs/report/screenshots/face_result.png`)](../screenshots/face_result.png)
-![Figure 5.5: Voice enrolment & result (`docs/report/screenshots/voice.png`)](../screenshots/voice.png)
-![Figure 5.6: AI verification call (`docs/report/screenshots/call.png`)](../screenshots/call.png)
-![Figure 5.7: AI call summary (`docs/report/screenshots/call_summary.png`)](../screenshots/call_summary.png)
-![Figure 5.8: Final decision (`docs/report/screenshots/decision.png`)](../screenshots/decision.png)
-![Figure 5.9: Tech Inspector drawer (`docs/report/screenshots/inspector.png`)](../screenshots/inspector.png)
-![Figure 5.10: Admin dashboard (`docs/report/screenshots/admin_dashboard.png`)](../screenshots/admin_dashboard.png)
-![Figure 5.11: Session detail drawer (`docs/report/screenshots/session_drawer.png`)](../screenshots/session_drawer.png)
+![Figure 5.1: Landing screen](../screenshots/landing.png)
+![Figure 5.2: Document upload & OCR](../screenshots/document.png)
+![Figure 5.3: Live selfie capture](../screenshots/selfie.png)
+![Figure 5.4: Face verification result](../screenshots/face_result.png)
+![Figure 5.5: Voice enrolment & result](../screenshots/voice.png)
+![Figure 5.6: AI verification call](../screenshots/call.png)
+![Figure 5.7: AI call summary](../screenshots/call_summary.png)
+![Figure 5.8: Final decision](../screenshots/decision.png)
+![Figure 5.9: Tech Inspector drawer](../screenshots/inspector.png)
+![Figure 5.10: Admin dashboard](../screenshots/admin_dashboard.png)
+![Figure 5.11: Session detail drawer](../screenshots/session_drawer.png)
 
 ## 5.4 Performance Analysis
 

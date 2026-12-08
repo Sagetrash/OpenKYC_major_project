@@ -37,4 +37,4 @@ This project addresses these gaps by building a zero-cost, multi-modal verificat
 
 ## 1.5 Organisation of the Report
 
-Chapter 2 reviews related work, candidate technologies, and feasibility. Chapter 3 presents the system architecture, UML/DFD/ER diagrams, database schema, API, and security design. Chapter 4 details tools, requirements, modules, and algorithms. Chapter 5 covers testing, screenshot placeholders, performance observations, and the biometric evaluation protocol. Chapter 6 concludes with achievements, limitations, and future scope, followed by references and the user manual.
+Chapter 2 reviews related work, candidate technologies, and feasibility. Chapter 3 presents the system architecture, UML/DFD/ER diagrams, database schema, API, and security design. Chapter 4 details tools, requirements, modules, and algorithms. Chapter 5 covers testing, application screenshots, performance observations, and the biometric evaluation protocol. Chapter 6 concludes with achievements, limitations, and future scope, followed by references and the user manual.

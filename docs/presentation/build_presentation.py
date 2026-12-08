@@ -144,6 +144,24 @@ def add_image_fit(slide, img_path: Path, left: float, top: float, max_w: float, 
 
 def add_screenshot_placeholder(slide, left: float, top: float, width: float, height: float,
                                title: str, path_str: str) -> None:
+    img = Path(__file__).resolve().parents[2] / path_str
+    if img.exists():
+        from PIL import Image
+        iw, ih = Image.open(img).size
+        cap_h = 0.32
+        h = height - cap_h
+        w = min(width, h * iw / ih)
+        h = w * ih / iw
+        pic = slide.shapes.add_picture(str(img), Inches(left + (width - w) / 2), Inches(top), Inches(w), Inches(h))
+        pic.line.color.rgb = MUTED
+        pic.line.width = Pt(0.75)
+        tb = slide.shapes.add_textbox(Inches(left), Inches(top + h + 0.02), Inches(width), Inches(cap_h))
+        cp = tb.text_frame.paragraphs[0]
+        cp.alignment = PP_ALIGN.CENTER
+        cr = cp.add_run()
+        cr.text = title
+        style_run(cr, 12, bold=True, color=INK)
+        return
     box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     box.fill.solid()
     box.fill.fore_color.rgb = CARD_BG
@@ -411,14 +429,14 @@ def main() -> None:
     ], font_sz=14.5)
 
     # --- Slide 19: Results - Applicant Screenshots (1-4) ---
-    s19 = new_slide("Results: Applicant Flow Screenshots (Steps 1–3)", "Placeholders for captured browser screens", 19)
+    s19 = new_slide("Results: Applicant Flow Screenshots (Steps 1–3)", "Captured browser screens from a complete verification run", 19)
     add_screenshot_placeholder(s19, 0.55, 1.35, 5.95, 2.65, "Landing Screen", "docs/report/screenshots/landing.png")
     add_screenshot_placeholder(s19, 6.8, 1.35, 5.95, 2.65, "Document Upload & OCR Result", "docs/report/screenshots/document.png")
     add_screenshot_placeholder(s19, 0.55, 4.2, 5.95, 2.65, "Selfie Capture & Face Result", "docs/report/screenshots/selfie.png")
     add_screenshot_placeholder(s19, 6.8, 4.2, 5.95, 2.65, "Voice Enrolment & Verification", "docs/report/screenshots/voice.png")
 
     # --- Slide 20: Results - Call, Decision & Admin Screenshots ---
-    s20 = new_slide("Results: AI Call, Decision & Admin Screenshots", "Placeholders for call, decision, inspector, and admin screens", 20)
+    s20 = new_slide("Results: AI Call, Decision & Admin Screenshots", "AI call, decision, inspector and admin console screens", 20)
     add_screenshot_placeholder(s20, 0.55, 1.35, 5.95, 2.65, "AI Verification Call & Summary", "docs/report/screenshots/call.png")
     add_screenshot_placeholder(s20, 6.8, 1.35, 5.95, 2.65, "Final Decision & Breakdown", "docs/report/screenshots/decision.png")
     add_screenshot_placeholder(s20, 0.55, 4.2, 5.95, 2.65, "Technical Inspector Drawer", "docs/report/screenshots/inspector.png")
