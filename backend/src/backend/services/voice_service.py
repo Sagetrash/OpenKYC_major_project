@@ -1,6 +1,9 @@
 # noqa: EXE002
+import hashlib
 import io
 import logging
+import shutil
+import urllib.request
 
 import librosa
 import numpy as np
@@ -28,14 +31,45 @@ _session = None
 _fbank = None
 
 
+# Pinned to one Hugging Face revision and checked by SHA-256, so the weights cannot change silently.
+_HF_BASE = (
+    "https://huggingface.co/vedk00/ecapa-voxceleb-speaker-embedding-onnx/resolve/"
+    "a9cb9321b07b4ee5b0ea47fdd25242d9cacd824a/model/"
+)
+_VOICE_FILES = {
+    VOICE_MODEL_PATH: "f46380bbaeddb929fb3a10ab63a4b1877a50e3d1e5fdd55a1b618d5651d3f64e",
+    FBANK_PATH: "024e5073b7cfedee84408dc68dd6bafa02808fc786e67f1314e9c918297f5a63",
+}
+
+
+def _download_verified(path, sha256: str, timeout: int = 30) -> None:
+    url = _HF_BASE + path.name
+    tmp = path.with_suffix(path.suffix + ".part")
+    logger.info(f"Downloading {path.name} from {url}...")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "openkyc"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp, open(tmp, "wb") as out:
+            shutil.copyfileobj(resp, out, 1 << 20)
+        h = hashlib.sha256()
+        with open(tmp, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != sha256:
+            raise RuntimeError(f"checksum mismatch for {path.name}")
+        tmp.replace(path)
+        logger.info(f"{path.name} downloaded and verified.")
+    except Exception as e:
+        tmp.unlink(missing_ok=True)
+        logger.error(f"Failed to download {path.name}: {e!s}")
+        raise RuntimeError(f"ECAPA voice model download failed: {e!s}") from e
+
+
 def ensure_model_voice():
-    if VOICE_MODEL_PATH.exists() and FBANK_PATH.exists():
-        return
-    raise RuntimeError(
-        "ECAPA voice model missing in assets/ "
-        "(ecapa-speaker-v1.onnx + fbank-80x201-f32.bin). "
-        "Download from vedk00/ecapa-voxceleb-speaker-embedding-onnx."
-    )
+    """Download the ECAPA-TDNN ONNX model and its fbank matrix on first use if they are missing."""
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    for path, sha in _VOICE_FILES.items():
+        if not path.exists():
+            _download_verified(path, sha)
 
 
 def get_embedder():

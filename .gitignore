@@ -26,3 +26,5 @@ test.html
 docs/report/screenshots/raw/
 backend/evaluation/data/
 backend/evaluation/results/
+backend/src/backend/assets/*.onnx
+backend/src/backend/assets/*.bin
