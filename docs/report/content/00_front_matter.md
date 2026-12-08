@@ -53,7 +53,7 @@ Name: Mr. Abhinav Kumar
 Designation: Assistant Professor
 
 (HOD Signature)
-Name: [HOD NAME]
+Name: ____________________
 Head, Department of CSE
 
 (Dean Signature)
@@ -65,7 +65,7 @@ Date: ____________________
 
 # ACKNOWLEDGEMENT
 
-We express our sincere gratitude to our project guide, Mr. Abhinav Kumar, Assistant Professor, for the direction, patient reviews and candid feedback that shaped this work from the first proposal to the final report. We are thankful to [HOD NAME], Head of the Department of Computer Science and Engineering, and to the faculty of the department for providing the academic environment and the facilities needed to complete the project.
+We express our sincere gratitude to our project guide, Mr. Abhinav Kumar, Assistant Professor, for the direction, patient reviews and candid feedback that shaped this work from the first proposal to the final report. We are thankful to the Head of the Department of Computer Science and Engineering, and to the faculty of the department for providing the academic environment and the facilities needed to complete the project.
 
 We also thank JECRC University, Jaipur, for giving undergraduate students the opportunity to take up a substantial engineering project, and our classmates and friends who volunteered to test the application and pointed out problems that we would otherwise have missed. This project depends heavily on open-source software and on free public documentation; we are grateful to the maintainers and researchers who make such work available. Finally, we thank our families for their constant support and encouragement.
 

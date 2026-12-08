@@ -67,5 +67,5 @@ Threshold calibration on public datasets has not yet been executed. The planned 
 
 | Modality | Pipeline | Dataset | Current threshold | FAR | FRR | EER | Threshold at EER |
 |---|---|---|---|---|---|---|---|
-| Face | YuNet + SFace (128-d) | LFW [17] | $0.30$ | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` |
-| Speaker | ECAPA-TDNN (192-d) | LibriSpeech [18] | $0.65$ | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` | `[TO BE FILLED AFTER EVALUATION]` |
+| Face | YuNet + SFace (128-d) | LFW [17] | $0.30$ | *Pending* | *Pending* | *Pending* | *Pending* |
+| Speaker | ECAPA-TDNN (192-d) | LibriSpeech [18] | $0.65$ | *Pending* | *Pending* | *Pending* | *Pending* |

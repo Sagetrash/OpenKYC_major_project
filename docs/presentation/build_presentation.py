@@ -446,8 +446,8 @@ def main() -> None:
     s21 = new_slide("Biometric Evaluation Protocol & Limitations", "Planned benchmark evaluation and honest system boundaries", 21)
     add_table(s21, 0.55, 1.35, 12.2, 1.9, [
         ["Modality", "Pipeline", "Dataset", "Threshold", "FAR", "FRR", "EER"],
-        ["Face", "YuNet + SFace (128-d)", "LFW", "0.30", "[TO BE FILLED]", "[TO BE FILLED]", "[TO BE FILLED]"],
-        ["Speaker", "ECAPA-TDNN (192-d)", "LibriSpeech", "0.65", "[TO BE FILLED]", "[TO BE FILLED]", "[TO BE FILLED]"],
+        ["Face", "YuNet + SFace (128-d)", "LFW", "0.30", "Pending", "Pending", "Pending"],
+        ["Speaker", "ECAPA-TDNN (192-d)", "LibriSpeech", "0.65", "Pending", "Pending", "Pending"],
     ], font_sz=12)
     add_card(s21, 0.55, 3.55, 12.2, 3.25, "Key Limitations", [
         ("No Liveness Capture:", "Frontend does not yet capture blink/head-turn or anti-spoof signals."),
