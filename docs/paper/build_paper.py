@@ -126,6 +126,21 @@ def tab(p, pos, kind=WD_TAB_ALIGNMENT.LEFT):
     p.paragraph_format.tab_stops.add_tab_stop(Inches(pos), kind)
 
 
+def caps_runs(p, text, big=10, small=8):
+    """IEEE-style small caps drawn explicitly: each word's first letter at full size, the rest as smaller capitals."""
+    words = text.split()
+    for i, w in enumerate(words):
+        lead, rest = w[0], w[1:]
+        if w.lower() in ROMAN_TITLE_SMALL and i > 0:
+            lead, rest = "", w
+        if lead:
+            set_font(p.add_run(lead.upper()), big)
+        if rest:
+            set_font(p.add_run(rest.upper()), small)
+        if i < len(words) - 1:
+            set_font(p.add_run(" "), small)
+
+
 # ------------------------------------------------------------------ blocks
 def heading(doc, text):
     m = re.match(r"([IVX]+)\. (.+)", text)
@@ -133,8 +148,8 @@ def heading(doc, text):
     words = [w.capitalize() if w.lower() not in ROMAN_TITLE_SMALL else w.lower() for w in title.split()]
     p = doc.add_paragraph()
     fmt(p, WD_ALIGN_PARAGRAPH.CENTER, before=9, after=4, keep_next=True)
-    set_font(p.add_run(num + ".  "), 10)
-    set_font(p.add_run(" ".join(words)), 10, small_caps=True)
+    set_font(p.add_run(num + ". "), 10)
+    caps_runs(p, " ".join(words), 10, 8)
     return p
 
 
@@ -236,7 +251,7 @@ def table(doc, caption, rows, number, widths):
     words = [w.capitalize() if w.lower() not in ROMAN_TITLE_SMALL else w.lower() for w in caption.rstrip(".").split()]
     # keep numerals and parenthesised counts readable in small caps
     fmt(p, WD_ALIGN_PARAGRAPH.CENTER, after=3, keep_next=True)
-    set_font(p.add_run(" ".join(words)), 8, small_caps=True)
+    caps_runs(p, " ".join(words), 8, 6.5)
     t = doc.add_table(rows=len(rows), cols=len(rows[0]))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
@@ -378,7 +393,7 @@ def abstract_para(doc, label, text):
     set_font(r, 9, bold=True, italic=True)
     for t, it, b, mono, script in parse_inline(text):
         r = p.add_run(t)
-        set_font(r, 9, bold=True, italic=True, mono=mono)
+        set_font(r, 9, bold=True, italic=(label != "Abstract"), mono=mono)
 
 
 # ------------------------------------------------------------------ main
@@ -452,7 +467,7 @@ def build(docx_path: Path):
 def heading_plain(doc, text):
     p = doc.add_paragraph()
     fmt(p, WD_ALIGN_PARAGRAPH.CENTER, before=9, after=4, keep_next=True)
-    set_font(p.add_run(text), 10, small_caps=True)
+    caps_runs(p, text, 10, 8)
     return p
 
 
