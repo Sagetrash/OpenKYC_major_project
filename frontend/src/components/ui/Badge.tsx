@@ -10,10 +10,10 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const tones: Record<Tone, { box: string; dot: string }> = {
   neutral: { box: 'bg-surface-2 text-ink-muted border-line', dot: 'bg-ink-faint' },
-  accent: { box: 'bg-accent-soft text-indigo-300 border-accent/30', dot: 'bg-accent' },
-  success: { box: 'bg-success-soft text-emerald-300 border-success/30', dot: 'bg-success' },
-  warning: { box: 'bg-warning-soft text-amber-300 border-warning/30', dot: 'bg-warning' },
-  danger: { box: 'bg-danger-soft text-rose-300 border-danger/30', dot: 'bg-danger' },
+  accent: { box: 'bg-accent-soft text-accent-fg border-accent/30', dot: 'bg-accent' },
+  success: { box: 'bg-success-soft text-success-fg border-success/30', dot: 'bg-success' },
+  warning: { box: 'bg-warning-soft text-warning-fg border-warning/30', dot: 'bg-warning' },
+  danger: { box: 'bg-danger-soft text-danger-fg border-danger/30', dot: 'bg-danger' },
 };
 
 export function Badge({ tone = 'neutral', dot, className, children, ...rest }: BadgeProps) {

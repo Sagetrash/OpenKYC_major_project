@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Check, Copy, PanelRight } from 'lucide-react';
 import { Badge, Button, cn } from '../ui';
+import { ThemeToggle } from './ThemeToggle';
 
 export interface AppShellProps {
   sessionId: string | null;
@@ -63,9 +64,10 @@ export function AppShell({ sessionId, view = 'verify', inspectorOpen, onToggleIn
                 className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-2 font-mono text-xs text-ink-muted transition-colors hover:text-ink"
               >
                 {sessionId.slice(0, 8)}
-                {copied ? <Check aria-hidden className="size-3 text-emerald-300" /> : <Copy aria-hidden className="size-3" />}
+                {copied ? <Check aria-hidden className="size-3 text-success-fg" /> : <Copy aria-hidden className="size-3" />}
               </button>
             )}
+            <ThemeToggle />
             {view === 'verify' && (
             <Button
               size="sm"

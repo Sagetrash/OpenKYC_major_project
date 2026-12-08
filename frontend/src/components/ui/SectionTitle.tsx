@@ -12,7 +12,7 @@ export interface SectionTitleProps {
 export function SectionTitle({ eyebrow, title, description, as: Tag = 'h2', className }: SectionTitleProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      {eyebrow && <p className="text-xs font-medium uppercase tracking-[0.14em] text-indigo-300">{eyebrow}</p>}
+      {eyebrow && <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent-fg">{eyebrow}</p>}
       <Tag className="text-2xl font-semibold tracking-tight text-ink">{title}</Tag>
       {description && <p className="text-sm leading-relaxed text-ink-muted">{description}</p>}
     </div>

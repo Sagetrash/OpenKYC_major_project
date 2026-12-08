@@ -38,7 +38,7 @@ export const ScoreBreakdownCard: React.FC<{ breakdown: ScoreBreakdown; finalScor
             <span className="tabular font-mono text-ink">{finalScore.toFixed(1)} / 100</span>
           </div>
           <div className="relative pb-5">
-            <div className="flex h-2 overflow-hidden rounded-full bg-surface-2">
+            <div className="flex h-2 overflow-hidden rounded-full bg-line">
               {ROWS.map(({ key, label }) => {
                 const v: VectorBreakdown = breakdown[key];
                 if (v.score === null || v.contribution <= 0) return null;

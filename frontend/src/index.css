@@ -20,6 +20,52 @@
   --color-warning-soft: rgb(245 158 11 / 0.12);
   --color-danger: #f43f5e;
   --color-danger-soft: rgb(244 63 94 / 0.12);
+
+  /* Hover surface, text-on-soft-background tints, shimmer and selection (all theme-aware) */
+  --color-surface-3: #182339;
+  --color-accent-hover: #4f46e5;
+  --color-accent-fg: #a5b4fc;
+  --color-success-fg: #6ee7b7;
+  --color-warning-fg: #fcd34d;
+  --color-danger-fg: #fda4af;
+  --shimmer-a: #1e293b;
+  --shimmer-b: #334155;
+  --selection: rgb(99 102 241 / 0.35);
+  --grid-line: var(--grid-line);
+  --glow: rgb(99 102 241 / 0.10);
+}
+
+/* Light theme: tuned for black-and-white print contrast. Toggled via <html data-theme="light"> */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f6;
+  --color-surface-3: #e3e8f0;
+  --color-line: #cfd6e1;
+  --color-ink: #0f172a;
+  --color-ink-muted: #3f4b5e;
+  --color-ink-faint: #5f6b7d;
+
+  --color-accent: #4338ca;
+  --color-accent-soft: rgb(67 56 202 / 0.10);
+  --color-success: #047857;
+  --color-success-soft: rgb(4 120 87 / 0.10);
+  --color-warning: #b45309;
+  --color-warning-soft: rgb(180 83 9 / 0.12);
+  --color-danger: #be123c;
+  --color-danger-soft: rgb(190 18 60 / 0.10);
+
+  --color-accent-hover: #3730a3;
+  --color-accent-fg: #4338ca;
+  --color-success-fg: #047857;
+  --color-warning-fg: #b45309;
+  --color-danger-fg: #be123c;
+  --shimmer-a: #e2e8f0;
+  --shimmer-b: #f1f5f9;
+  --selection: rgb(67 56 202 / 0.22);
+  --grid-line: rgb(15 23 42 / 0.045);
+  --glow: rgb(67 56 202 / 0.06);
 }
 
 @keyframes pulse-ring {
@@ -47,7 +93,7 @@
 }
 
 .shimmer {
-  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
 }
@@ -68,7 +114,7 @@ body {
 }
 
 ::selection {
-  background: rgb(99 102 241 / 0.35);
+  background: var(--selection);
 }
 
 :focus-visible {
@@ -79,9 +125,9 @@ body {
 /* Page background: faint glow + fine grid */
 .bg-canvas-grid {
   background-image:
-    radial-gradient(900px 480px at 50% -120px, rgb(99 102 241 / 0.10), transparent 70%),
-    linear-gradient(to right, rgb(148 160 184 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 160 184 / 0.035) 1px, transparent 1px);
+    radial-gradient(900px 480px at 50% -120px, var(--glow), transparent 70%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: auto, 40px 40px, 40px 40px;
   background-position: center top;
 }
@@ -89,6 +135,18 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+/* Thin scrollbars that follow the theme */
+* {
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

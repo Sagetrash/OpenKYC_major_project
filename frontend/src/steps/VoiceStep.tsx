@@ -66,10 +66,11 @@ export const VoiceStep: React.FC<VoiceStepProps> = ({ sessionId, onComplete }) =
       rafRef.current = requestAnimationFrame(draw);
       analyser.getByteTimeDomainData(data);
       const { width, height } = canvas;
-      ctx2d.fillStyle = '#131c2f';
+      const css = getComputedStyle(document.documentElement);
+      ctx2d.fillStyle = css.getPropertyValue('--color-surface-2').trim() || '#131c2f';
       ctx2d.fillRect(0, 0, width, height);
       ctx2d.lineWidth = 2;
-      ctx2d.strokeStyle = '#6366f1';
+      ctx2d.strokeStyle = css.getPropertyValue('--color-accent').trim() || '#6366f1';
       ctx2d.beginPath();
       const step = width / data.length;
       for (let i = 0; i < data.length; i++) {

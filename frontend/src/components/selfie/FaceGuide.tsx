@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 /** Oval face guide with dimmed surround and corner brackets, sized to its 4:3 parent. */
 export const FaceGuide: React.FC = () => {
   const id = useId();
-  const b = 'absolute size-6 border-ink/70';
+  const b = 'absolute size-6 border-white/70';
   return (
     <>
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden>

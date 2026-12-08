@@ -11,7 +11,7 @@ export function LevelMeter({ level, active }: { level: number; active: boolean }
           key={i}
           className={cn(
             'flex-1 rounded-sm transition-colors duration-75',
-            i < lit ? 'bg-success' : 'bg-surface-2',
+            i < lit ? 'bg-success' : 'bg-line',
           )}
           style={{ height: `${30 + (Math.sin(i * 0.9) + 1) * 35}%` }}
         />

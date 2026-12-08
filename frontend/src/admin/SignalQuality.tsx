@@ -36,7 +36,7 @@ export function SignalQuality({ scores }: { scores: AdminStats['average_componen
                   aria-valuemin={0}
                   aria-valuemax={r.max}
                   aria-valuenow={r.value ?? undefined}
-                  className="relative h-2 rounded-full bg-surface-2"
+                  className="relative h-2 rounded-full bg-line"
                 >
                   <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${w}%` }} />
                   {r.marker !== undefined && (

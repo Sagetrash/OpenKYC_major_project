@@ -30,7 +30,7 @@ export function KeyGate({ rejected, onSubmit }: { rejected: boolean; onSubmit: (
               placeholder="X-Admin-Key"
             />
           </div>
-          {rejected && <p id="admin-key-error" role="alert" className="text-xs text-rose-300">That key was not accepted.</p>}
+          {rejected && <p id="admin-key-error" role="alert" className="text-xs text-danger-fg">That key was not accepted.</p>}
           <Button type="submit" fullWidth disabled={!value.trim()}>Unlock dashboard</Button>
           <p className="text-[11px] text-ink-faint">Stored for this browser tab only (session storage).</p>
         </form>

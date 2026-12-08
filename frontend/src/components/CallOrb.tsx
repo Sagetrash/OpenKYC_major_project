@@ -31,7 +31,7 @@ export const CallOrb: React.FC<{ state: OrbState }> = ({ state }) => {
         <ShieldCheck
           className={cn(
             'size-8 transition-colors',
-            state === 'listening' ? 'text-success' : live ? 'text-indigo-300' : 'text-ink-muted',
+            state === 'listening' ? 'text-success' : live ? 'text-accent-fg' : 'text-ink-muted',
           )}
         />
       </div>

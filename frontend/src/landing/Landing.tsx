@@ -84,7 +84,7 @@ export function Landing({ onStart, starting, error, onRetry }: LandingProps) {
             <ol className="mt-6 space-y-3 rounded-xl border border-line bg-surface p-5">
               {how.map(([t, d], i) => (
                 <li key={t} className="flex gap-3 text-sm">
-                  <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-indigo-300">
+                  <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent-fg">
                     {i + 1}
                   </span>
                   <p className="text-ink-muted">
@@ -104,7 +104,7 @@ export function Landing({ onStart, starting, error, onRetry }: LandingProps) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {needs.map(({ Icon, title, text }) => (
             <Card key={title} className="p-4">
-              <Icon aria-hidden className="size-5 text-indigo-300" />
+              <Icon aria-hidden className="size-5 text-accent-fg" />
               <p className="mt-3 text-sm font-medium">{title}</p>
               <p className="mt-0.5 text-xs text-ink-muted">{text}</p>
             </Card>

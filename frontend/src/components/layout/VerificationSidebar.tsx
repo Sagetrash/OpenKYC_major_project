@@ -30,8 +30,8 @@ export function VerificationSidebar({ currentStep, detail }: VerificationSidebar
                 <span
                   className={cn(
                     'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors',
-                    complete && 'border-success/40 bg-success-soft text-emerald-300',
-                    current && 'border-accent bg-accent-soft text-indigo-200 ring-4 ring-accent/15',
+                    complete && 'border-success/40 bg-success-soft text-success-fg',
+                    current && 'border-accent bg-accent-soft text-accent-fg ring-4 ring-accent/15',
                     !complete && !current && 'border-line bg-surface text-ink-faint',
                   )}
                 >

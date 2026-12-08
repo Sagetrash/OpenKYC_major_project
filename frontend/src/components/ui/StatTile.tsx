@@ -12,10 +12,10 @@ export interface StatTileProps {
 
 const valueTone: Record<Tone, string> = {
   neutral: 'text-ink',
-  accent: 'text-indigo-300',
-  success: 'text-emerald-300',
-  warning: 'text-amber-300',
-  danger: 'text-rose-300',
+  accent: 'text-accent-fg',
+  success: 'text-success-fg',
+  warning: 'text-warning-fg',
+  danger: 'text-danger-fg',
 };
 
 export function StatTile({ label, value, hint, tone = 'neutral', className }: StatTileProps) {

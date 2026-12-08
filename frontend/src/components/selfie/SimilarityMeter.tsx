@@ -28,7 +28,7 @@ export const SimilarityMeter: React.FC<SimilarityMeterProps> = ({ similarity, ma
           aria-valuemin={0}
           aria-valuemax={1}
           aria-valuenow={similarity}
-          className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+          className="h-2 w-full overflow-hidden rounded-full bg-line"
         >
           <div
             className={`h-full rounded-full transition-[width] duration-700 ease-out ${match ? 'bg-success' : 'bg-danger'}`}

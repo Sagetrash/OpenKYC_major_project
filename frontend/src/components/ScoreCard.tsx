@@ -27,7 +27,7 @@ export const ScoreCard: React.FC<Props> = ({ label, data, approve, review }) => 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(score)}
-        className="col-span-2 h-1.5 overflow-hidden rounded-full bg-surface-2 sm:col-span-1"
+        className="col-span-2 h-1.5 overflow-hidden rounded-full bg-line sm:col-span-1"
       >
         {done && <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${fillClass[tone]}`} style={{ width: `${Math.min(100, score)}%` }} />}
       </div>

@@ -39,13 +39,13 @@ export const DropZone: React.FC<DropZoneProps> = ({ dragOver, onBrowse, onDragOv
       <div
         className={cn(
           'mb-4 flex size-12 items-center justify-center rounded-xl border',
-          dragOver ? 'border-accent/40 bg-accent-soft text-indigo-300' : 'border-line bg-surface text-ink-muted',
+          dragOver ? 'border-accent/40 bg-accent-soft text-accent-fg' : 'border-line bg-surface text-ink-muted',
         )}
       >
         <UploadCloud className="size-6" />
       </div>
       <p className="text-base font-medium text-ink">
-        Drag your ID here or <span className="text-indigo-300 underline underline-offset-4">browse</span>
+        Drag your ID here or <span className="text-accent-fg underline underline-offset-4">browse</span>
       </p>
       <p className="mt-1.5 text-sm text-ink-muted">JPG, PNG or WebP image. Passport, national ID or driver's licence.</p>
       <p className="mt-1 text-xs text-ink-faint">Up to 10 MB</p>

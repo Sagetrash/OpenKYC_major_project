@@ -81,7 +81,7 @@ export function SessionsTable({ list, loading, error, filter, offset, onFilter, 
                 onClick={() => onFilter(f.id)}
                 className={cn(
                   'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
-                  filter === f.id ? 'border-accent/40 bg-accent-soft text-indigo-300' : 'border-line text-ink-muted hover:text-ink',
+                  filter === f.id ? 'border-accent/40 bg-accent-soft text-accent-fg' : 'border-line text-ink-muted hover:text-ink',
                 )}
               >
                 {f.label}

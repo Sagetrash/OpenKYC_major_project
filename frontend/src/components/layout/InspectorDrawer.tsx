@@ -26,7 +26,7 @@ function CopyButton({ text }: { text: string }) {
     <Button
       size="sm"
       variant="secondary"
-      icon={done ? <Check className="size-3.5 text-emerald-300" /> : <Copy className="size-3.5" />}
+      icon={done ? <Check className="size-3.5 text-success-fg" /> : <Copy className="size-3.5" />}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setDone(true);

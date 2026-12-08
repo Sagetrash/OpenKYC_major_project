@@ -268,7 +268,7 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
           <CardBody className="space-y-5">
             <div className="flex items-center gap-3">
               <div className="flex size-11 items-center justify-center rounded-full border border-line bg-surface-2">
-                <ShieldCheck className="size-5 text-indigo-300" />
+                <ShieldCheck className="size-5 text-accent-fg" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-ink">Verification agent</p>
@@ -352,7 +352,7 @@ export const CallStep: React.FC<CallStepProps> = ({ sessionId, docData, onComple
                     <span
                       className={cn(
                         'flex size-6 shrink-0 items-center justify-center rounded-full',
-                        q.correct ? 'bg-success-soft text-emerald-300' : 'bg-danger-soft text-rose-300',
+                        q.correct ? 'bg-success-soft text-success-fg' : 'bg-danger-soft text-danger-fg',
                       )}
                     >
                       {q.correct ? <Check className="size-3.5" /> : <X className="size-3.5" />}

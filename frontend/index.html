@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OpenKYC · Identity Verification</title>
     <meta name="theme-color" content="#070b14" />
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('theme');
+          if (q === 'light' || q === 'dark') localStorage.setItem('openkyc-theme', q);
+          var t = localStorage.getItem('openkyc-theme');
+          document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="Secure, AI-assisted identity verification." />
   </head>
   <body>

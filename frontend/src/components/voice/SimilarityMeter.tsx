@@ -22,7 +22,7 @@ export function SimilarityMeter({ similarity, match, threshold = 0.65 }: Similar
       </div>
 
       <div className="pt-6">
-        <div className="relative h-2 rounded-full bg-surface-2">
+        <div className="relative h-2 rounded-full bg-line">
           <div
             className={cn(
               'h-full rounded-full transition-[width] duration-700 ease-out',

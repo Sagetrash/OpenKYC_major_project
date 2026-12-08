@@ -11,10 +11,10 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 }
 
 const styles = {
-  info: { box: 'bg-accent-soft border-accent/30', icon: 'text-indigo-300', Icon: Info },
-  success: { box: 'bg-success-soft border-success/30', icon: 'text-emerald-300', Icon: CheckCircle2 },
-  warning: { box: 'bg-warning-soft border-warning/30', icon: 'text-amber-300', Icon: AlertTriangle },
-  danger: { box: 'bg-danger-soft border-danger/30', icon: 'text-rose-300', Icon: XOctagon },
+  info: { box: 'bg-accent-soft border-accent/30', icon: 'text-accent-fg', Icon: Info },
+  success: { box: 'bg-success-soft border-success/30', icon: 'text-success-fg', Icon: CheckCircle2 },
+  warning: { box: 'bg-warning-soft border-warning/30', icon: 'text-warning-fg', Icon: AlertTriangle },
+  danger: { box: 'bg-danger-soft border-danger/30', icon: 'text-danger-fg', Icon: XOctagon },
 } as const;
 
 export function Alert({ tone = 'info', title, action, className, children, ...rest }: AlertProps) {
