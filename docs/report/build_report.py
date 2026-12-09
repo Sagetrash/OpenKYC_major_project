@@ -824,21 +824,23 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
         r.bold = bold
         r.italic = italic
 
+    tp_line("OpenKYC", 26, bold=True, before=40, after=6)
+    tp_line(
+        "A Multi-Modal Biometric Identity Verification Platform\nwith an AI-Driven Verification Call",
+        17, bold=True, after=24,
+    )
+    tp_line("Submitted in partial fulfilment of the requirements for the award of the degree of", 12, italic=True, after=8)
+    tp_line("BACHELOR OF TECHNOLOGY", 14, bold=True, after=2)
+    tp_line("in", 12, after=2)
+    tp_line("COMPUTER SCIENCE AND ENGINEERING", 14, bold=True, after=0)
+
+    # JECRC logo between the degree block and the student names (JU sample layout)
     logo = Path(__file__).resolve().parent / "assets" / "jecrc_logo.jpeg"
     lp = doc.add_paragraph()
     lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    lp.paragraph_format.space_before = Pt(0)
-    lp.paragraph_format.space_after = Pt(22)
+    lp.paragraph_format.space_before = Pt(40)
+    lp.paragraph_format.space_after = Pt(40)
     lp.add_run().add_picture(str(logo), width=Inches(2.6))
-    tp_line("OpenKYC", 26, bold=True, after=6)
-    tp_line(
-        "A Multi-Modal Biometric Identity Verification Platform\nwith an AI-Driven Verification Call",
-        17, bold=True, after=28,
-    )
-    tp_line("Submitted in partial fulfilment of the requirements for the award of the degree of", 12, after=8)
-    tp_line("BACHELOR OF TECHNOLOGY", 14, bold=True, after=4)
-    tp_line("in", 12, italic=True, after=4)
-    tp_line("COMPUTER SCIENCE AND ENGINEERING", 14, bold=True, after=28)
 
     tp_line("Submitted By:", 12, bold=True, after=4)
     tp_line("Ayush Sharma (23BCON1435)", 12, after=2)
