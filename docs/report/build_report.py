@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import docx
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
@@ -182,58 +182,344 @@ _LATEX_REPLACEMENTS = [
 ]
 
 
-def clean_math(expr: str) -> str:
+# ---- inline math -> Word runs
+_SYMS = {pat[2:]: rep for pat, rep in _LATEX_REPLACEMENTS if re.fullmatch(r"\\\\[a-zA-Z]+", pat)}
+_SYMS.update({"to": "→", "ne": "≠", "neq": "≠", "leq": "≤", "geq": "≥", "pm": "±", "infty": "∞",
+              "alpha": "α", "beta": "β", "gamma": "γ", "sigma": "σ", "mu": "μ", "theta": "θ",
+              "lambda": "λ", "epsilon": "ε", "delta": "δ", "top": "T", "lvert": "|", "rvert": "|",
+              "lVert": "‖", "rVert": "‖", "Vert": "‖"})
+_UPRIGHT_FUNCS = {"cos", "ln", "max", "min", "sin", "log", "exp"}
+_UPRIGHT_SYMS = {"sum", "in", "le", "ge", "approx", "cdot", "times", "to", "ne", "neq", "leq", "geq", "pm",
+                 "infty", "emptyset", "dots", "top", "lvert", "rvert", "lVert", "rVert", "Vert"}
+_RELS = set("≤≥≈∈→≠=<>")
+_ACCENTS = {"hat": "̂", "tilde": "̃", "bar": "̄"}
+_BB = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ"}
+
+
+def _read_arg(s: str, i: int) -> tuple[str, int]:
+    while i < len(s) and s[i] == " ":
+        i += 1
+    if i >= len(s):
+        return "", i
+    if s[i] == "{":
+        depth, j = 0, i
+        while j < len(s):
+            if s[j] == "{":
+                depth += 1
+            elif s[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    return s[i + 1:j], j + 1
+            j += 1
+        return s[i + 1:], len(s)
+    if s[i] == "\\":
+        m = re.match(r"\\([a-zA-Z]+|.)", s[i:])
+        return m.group(0), i + len(m.group(0))
+    return s[i], i + 1
+
+
+def _plain(segs) -> str:
+    return "".join(t for t, *_ in segs)
+
+
+def _math_parse(s: str, upright: bool = False, bold: bool = False, pos: str = "") -> list:
+    """Return segments (text, upright, bold, pos)."""
+    out: list = []
+
+    def emit(text: str, up: bool | None = None) -> None:
+        if text:
+            out.append((text, upright if up is None else (up or upright), bold, pos))
+
+    def space() -> None:
+        if out and not out[-1][0].endswith((" ", " ")):
+            emit(" ", True)
+
+    i = 0
+    n = len(s)
+    while i < n:
+        c = s[i]
+        if c == " ":
+            if out and not out[-1][0].endswith(" "):
+                emit(" ", True)
+            i += 1
+        elif c == "{":
+            arg, i = _read_arg(s, i)
+            out.extend(_math_parse(arg, upright, bold, pos))
+        elif c in "_^":
+            arg, i = _read_arg(s, i + 1)
+            out.extend(_math_parse(arg, upright, bold, "sub" if c == "_" else "sup"))
+        elif c == "\\":
+            m = re.match(r"\\([a-zA-Z]+|.)", s[i:])
+            name = m.group(1)
+            i += len(m.group(0))
+            if name in ("frac", "dfrac"):
+                a, i = _read_arg(s, i)
+                b, i = _read_arg(s, i)
+                sa, sb = _math_parse(a, upright, bold, pos), _math_parse(b, upright, bold, pos)
+                for seg, grp in ((sa, True), (sb, False)):
+                    txt = _plain(seg)
+                    wrap = len(txt.strip()) > 1 and bool(re.search(r"[+−\-\s,]", txt.strip()))
+                    if wrap:
+                        emit("(", True)
+                    out.extend(seg)
+                    if wrap:
+                        emit(")", True)
+                    if grp:
+                        emit("/", True)
+            elif name == "sqrt":
+                a, i = _read_arg(s, i)
+                emit("√(", True)
+                out.extend(_math_parse(a, upright, bold, pos))
+                emit(")", True)
+            elif name in ("mathrm", "text", "operatorname", "mathbf", "mathit"):
+                a, i = _read_arg(s, i)
+                out.extend(_math_parse(a, name != "mathit" or upright, bold or name == "mathbf", pos))
+            elif name == "mathbb":
+                a, i = _read_arg(s, i)
+                emit("".join(_BB.get(ch, ch) for ch in a), True)
+            elif name in _ACCENTS:
+                a, i = _read_arg(s, i)
+                a = re.sub(r"^\\math(bf|rm)\s*", "", a)
+                seg = _math_parse(a, upright, bold, pos)
+                if seg:
+                    t, u, b, p_ = seg[-1]
+                    seg[-1] = (t + _ACCENTS[name] if len(t) == 1 else t, u, b, p_)
+                    # accent on single char only; a longer group gets it on its last character
+                    if len(t) > 1:
+                        seg[-1] = (t[:-1] + t[-1] + _ACCENTS[name], u, b, p_)
+                out.extend(seg)
+            elif name in ("left", "right"):
+                if i < n and s[i] == ".":
+                    i += 1
+            elif name in ("big", "Big", "bigg", "Bigg"):
+                pass
+            elif name == ",":
+                emit(" ", True)
+            elif name in (";", " ", "quad", "qquad", "\\"):
+                emit("  " if name in ("quad", "qquad") else " ", True)
+            elif name == "!":
+                pass
+            elif name in _SYMS:
+                sym = _SYMS[name]
+                if name in _UPRIGHT_FUNCS:
+                    emit(sym, True)
+                    if i < n and s[i] not in " ({\\_^":
+                        pass
+                elif sym in _RELS:
+                    space(); emit(sym, True); emit(" ", True)
+                    while i < n and s[i] == " ":
+                        i += 1
+                else:
+                    emit(sym, name in _UPRIGHT_SYMS)
+                    if i < n and s[i] == " " and name not in _UPRIGHT_SYMS:
+                        pass
+            else:
+                emit(name if name.isalpha() else name, True)
+        elif c in "=<>" and not pos:
+            space(); emit(c, True); emit(" ", True)
+            i += 1
+            while i < n and s[i] == " ":
+                i += 1
+        elif c == "-":
+            emit("−", True); i += 1
+        elif c.isalpha():
+            emit(c, False); i += 1
+        else:
+            emit(c, True); i += 1
+    return out
+
+
+def add_math_runs(p, expr: str, size: float, base_bold: bool = False, base_italic: bool = False,
+                  font_name: str = BODY_FONT) -> None:
+    segs = _math_parse(expr.strip(), False, base_bold)
+    merged: list[list] = []
+    for t, up, b, pos in segs:
+        if merged and merged[-1][1:] == [up, b, pos]:
+            merged[-1][0] += t
+        else:
+            merged.append([t, up, b, pos])
+    # drop leading/trailing plain spaces
+    while merged and merged[0][0].strip() == "" and merged[0][3] == "":
+        merged.pop(0)
+    while merged and merged[-1][0].strip() == "" and merged[-1][3] == "":
+        merged.pop()
+    for t, up, b, pos in merged:
+        r = p.add_run(t)
+        r.font.name = font_name
+        r.font.size = Pt(size)
+        r.italic = (not up) != base_italic
+        r.bold = b
+        if pos == "sub":
+            r.font.subscript = True
+        elif pos == "sup":
+            r.font.superscript = True
+
+
+# ---- display math -> matplotlib image
+EQ_DIR = FIGURES_DIR / "eq"
+EQ_DPI = 300
+_EQ_FONT = 12
+
+
+def _mt(expr: str) -> str:
+    """Convert report LaTeX to matplotlib mathtext."""
     s = expr.strip()
-    for pat, rep in _LATEX_REPLACEMENTS:
-        s = re.sub(pat, rep, s)
-    s = re.sub(r"_\{([^}]*)\}", r"_\1", s)
-    s = re.sub(r"\^\{([^}]*)\}", r"^\1", s)
-    s = s.replace("{", "").replace("}", "")
-    s = re.sub(r"\s+", " ", s).strip()
+    s = s.replace("\\lVert", "\\Vert").replace("\\rVert", "\\Vert")
+    s = s.replace("\\dfrac", "\\frac").replace("\\!", "")
+    s = s.replace("\\Big(", "\\left(").replace("\\Big)", "\\right)")
+    s = re.sub(r"\\\\\[[^\]]*\]", r"\\\\", s)
+    s = re.sub(r"\\le(?![a-zA-Z])", r"\\leq", s)
+    s = re.sub(r"\\ge(?![a-zA-Z])", r"\\geq", s)
     return s
 
 
-def render_display_math(doc: docx.Document, raw: str) -> None:
-    s = raw.strip().strip("$").strip()
-    if "\\begin{cases}" in s:
-        # Handle multiple equations on one line before \begin{cases} (e.g. "s_doc = ..., s_call = \begin{cases}...")
-        m_cases = re.search(r"([A-Za-z_\\{}]+)\s*=\s*\\begin\{cases\}(.*)\\end\{cases\}", s, flags=re.S)
-        if m_cases:
-            before = s[:m_cases.start()].strip().rstrip(",").strip()
-            if before:
-                render_display_math(doc, before)
-            lhs = clean_math(m_cases.group(1))
-            inner = m_cases.group(2)
-        else:
-            lhs = clean_math(s.split("=")[0].strip()) if "=" in s else ""
-            inner = re.sub(r".*\\begin\{cases\}(.*)\\end\{cases\}.*", r"\1", s, flags=re.S)
-        cases = [c.strip() for c in inner.split(r"\\") if c.strip()]
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(6)
-        p.paragraph_format.space_after = Pt(6)
-        p.paragraph_format.line_spacing = 1.25
-        for idx, c in enumerate(cases):
-            parts = [clean_math(x) for x in c.split("&")]
-            line = "   if   ".join(parts) if len(parts) == 2 else clean_math(c)
-            prefix = f"{lhs} = " if idx == 0 and lhs else (" " * (len(lhs) + 3) if lhs else "")
-            r = p.add_run(prefix + line + ("\n" if idx < len(cases) - 1 else ""))
-            r.font.name = BODY_FONT
-            r.font.size = Pt(11.5)
-            r.italic = True
-        return
+def _eq_setup():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib as mpl
+    mpl.rcParams["mathtext.fontset"] = "stix"
+    mpl.rcParams["font.family"] = "serif"
+    mpl.rcParams["font.serif"] = ["STIXGeneral", "DejaVu Serif"]
+    import matplotlib.pyplot as plt
+    return plt
 
-    # Comma-separated equations on one line -> split nicely
-    cleaned = clean_math(s)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(6)
-    p.paragraph_format.space_after = Pt(6)
-    p.paragraph_format.line_spacing = 1.25
-    r = p.add_run(cleaned)
+
+def _render_eq_simple(expr: str, path: Path) -> None:
+    plt = _eq_setup()
+    fig = plt.figure(dpi=EQ_DPI)
+    fig.text(0, 0, f"${_mt(expr)}$", fontsize=_EQ_FONT)
+    fig.savefig(path, dpi=EQ_DPI, bbox_inches="tight", pad_inches=0.04, facecolor="white", transparent=False)
+    plt.close(fig)
+
+
+def _render_eq_cases(lhs: str, rows: list[list[str]], path: Path) -> None:
+    from matplotlib.patches import PathPatch
+    from matplotlib.path import Path as MPath
+    from matplotlib.transforms import IdentityTransform
+    plt = _eq_setup()
+    fig = plt.figure(dpi=EQ_DPI)
+    rend = fig.canvas.get_renderer()
+    em = _EQ_FONT * EQ_DPI / 72.0
+
+    from matplotlib.font_manager import FontProperties
+    fprops = FontProperties(size=_EQ_FONT)
+
+    def meas(t: str):
+        return rend.get_text_width_height_descent(f"${_mt(t)}$", fprops, ismath=True)
+
+    lw, lh, ld = meas(lhs)
+    cells = [[meas(c) + (c,) for c in r] for r in rows]
+    gap = 0.45 * em
+    rowh = [max(c[1] for c in r) for r in cells]
+    H = sum(rowh) + gap * (len(rows) - 1)
+    bw = 0.55 * em
+    col1 = max(r[0][0] for r in cells)
+    x_br = lw + 0.3 * em
+    x1 = x_br + bw + 0.4 * em
+    x2 = x1 + col1 + 2.0 * em
+    col2 = max((r[1][0] for r in cells if len(r) > 1), default=0)
+    W = x2 + col2
+    pad = 0.15 * em
+    fig.clf()
+    fig.set_size_inches((W + 2 * pad) / EQ_DPI, (H + 2 * pad) / EQ_DPI)
+    ident = IdentityTransform()
+    fig.text(pad, pad + (H - lh) / 2 + ld, f"${_mt(lhs)}$", fontsize=_EQ_FONT, transform=ident)
+    y = pad + H
+    for r, rh in zip(cells, rowh):
+        y -= rh
+        for k, (w, h, d, t) in enumerate(r):
+            fig.text(pad + (x1 if k == 0 else x2), y + (rh - h) / 2 + d, f"${_mt(t)}$",
+                     fontsize=_EQ_FONT, transform=ident)
+        y -= gap
+    # brace
+    x0, xb = pad + x_br, pad + x_br + bw
+    top, bot, mid, r_ = pad + H, pad, pad + H / 2, bw / 2
+    xm = (x0 + xb) / 2
+    verts = [(xb, top), (xm, top), (xm, top - r_),            # quad to (xm, top-r)
+             (xm, mid + r_),                                    # line
+             (xm, mid), (x0, mid),                              # quad to tip
+             (xm, mid), (xm, mid - r_),                         # quad back
+             (xm, bot + r_),                                    # line
+             (xm, bot), (xb, bot)]                              # quad to end
+    codes = [MPath.MOVETO, MPath.CURVE3, MPath.CURVE3, MPath.LINETO, MPath.CURVE3, MPath.CURVE3,
+             MPath.CURVE3, MPath.CURVE3, MPath.LINETO, MPath.CURVE3, MPath.CURVE3]
+    fig.add_artist(PathPatch(MPath(verts, codes), transform=ident, fill=False, lw=0.8, edgecolor="black"))
+    fig.savefig(path, dpi=EQ_DPI, facecolor="white", transparent=False)
+    plt.close(fig)
+
+
+def _eq_image(raw: str) -> Path:
+    import hashlib
+    EQ_DIR.mkdir(parents=True, exist_ok=True)
+    path = EQ_DIR / f"eq_{hashlib.sha1(raw.encode()).hexdigest()[:10]}.png"
+    if path.exists():
+        return path
+    s = raw
+    if "\\begin{cases}" in s:
+        m = re.match(r"(.*?)\\begin\{cases\}(.*)\\end\{cases\}(.*)", s, flags=re.S)
+        lhs = m.group(1).strip()
+        body = re.sub(r"\\\\\[[^\]]*\]", r"\\\\", m.group(2))
+        rows = [[x.strip() for x in r.split("&")] for r in body.split("\\\\") if r.strip()]
+        _render_eq_cases(lhs, rows, path)
+    else:
+        _render_eq_simple(s, path)
+    return path
+
+
+_EQ_COUNTER = {"ch": 0, "n": 0}
+
+
+def _strip_borders(table) -> None:
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>' + "".join(
+            f'<w:{e} w:val="nil"/>' for e in ("top", "left", "bottom", "right", "insideH", "insideV")
+        ) + "</w:tblBorders>")
+    tblPr.append(borders)
+
+
+def render_display_math(doc: docx.Document, raw: str) -> None:
+    s = raw.strip()
+    s = re.sub(r"^\$\$|\$\$$", "", s).strip()
+    s = re.sub(r"\s+", " ", s)
+    path = _eq_image(s)
+    with Image.open(path) as im:
+        wpx, hpx = im.size
+    w_in = wpx / EQ_DPI
+    num_w, text_w = 0.6, 5.77
+    max_w = text_w - 2 * num_w
+    if w_in > max_w:
+        w_in = max_w
+    _EQ_COUNTER["n"] += 1
+    label = f"({_EQ_COUNTER['ch']}.{_EQ_COUNTER['n']})"
+    t = doc.add_table(rows=1, cols=3)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    _strip_borders(t)
+    widths = (num_w, text_w - 2 * num_w, num_w)
+    for cell, w in zip(t.rows[0].cells, widths):
+        cell.width = Inches(w)
+        set_cell_margins(cell, top=60, bottom=60, left=0, right=0)
+        cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    for k, w in enumerate(widths):
+        t.columns[k].width = Inches(w)
+    pm = t.rows[0].cells[1].paragraphs[0]
+    pm.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pm.paragraph_format.line_spacing = 1.0
+    pm.paragraph_format.space_after = Pt(0)
+    pm.add_run().add_picture(str(path), width=Inches(w_in))
+    pn = t.rows[0].cells[2].paragraphs[0]
+    pn.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    pn.paragraph_format.line_spacing = 1.0
+    pn.paragraph_format.space_after = Pt(0)
+    r = pn.add_run(label)
     r.font.name = BODY_FONT
-    r.font.size = Pt(11.5)
-    r.italic = True
+    r.font.size = Pt(12)
+    prevent_row_split(t.rows[0])
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_after = Pt(0)
+    sp.paragraph_format.line_spacing = Pt(2)
 
 
 # --------------------------------------------------------------------------- Inline formatting
@@ -245,44 +531,33 @@ _INLINE_TOKEN_RE = re.compile(
 def add_formatted_runs(p, text: str, base_size: float = 12.0, base_italic: bool = False,
                        base_bold: bool = False, font_name: str = BODY_FONT) -> None:
     pos = 0
+
+    def plain(t: str) -> None:
+        r = p.add_run(t)
+        r.font.name = font_name
+        r.font.size = Pt(base_size)
+        r.italic = base_italic
+        r.bold = base_bold
+
     for m in _INLINE_TOKEN_RE.finditer(text):
         if m.start() > pos:
-            r = p.add_run(text[pos:m.start()])
-            r.font.name = font_name
-            r.font.size = Pt(base_size)
-            r.italic = base_italic
-            r.bold = base_bold
+            plain(text[pos:m.start()])
         tok = m.group(0)
         if tok.startswith("**") and tok.endswith("**"):
-            r = p.add_run(tok[2:-2])
-            r.font.name = font_name
-            r.font.size = Pt(base_size)
-            r.bold = True
-            r.italic = base_italic
+            add_formatted_runs(p, tok[2:-2], base_size, base_italic, True, font_name)
         elif tok.startswith("*") and tok.endswith("*"):
-            r = p.add_run(tok[1:-1])
-            r.font.name = font_name
-            r.font.size = Pt(base_size)
-            r.italic = True
-            r.bold = base_bold
+            add_formatted_runs(p, tok[1:-1], base_size, True, base_bold, font_name)
         elif tok.startswith("`") and tok.endswith("`"):
             r = p.add_run(tok[1:-1])
             r.font.name = MONO_FONT
             r.font.size = Pt(max(9.0, base_size - 1.5))
             r.bold = base_bold
         elif tok.startswith("$") and tok.endswith("$"):
-            r = p.add_run(clean_math(tok[1:-1]))
-            r.font.name = font_name
-            r.font.size = Pt(base_size)
-            r.italic = True
-            r.bold = base_bold
+            add_math_runs(p, tok[1:-1], base_size, base_bold, base_italic, font_name)
         pos = m.end()
     if pos < len(text):
-        r = p.add_run(text[pos:])
-        r.font.name = font_name
-        r.font.size = Pt(base_size)
-        r.italic = base_italic
-        r.bold = base_bold
+        plain(text[pos:])
+
 
 
 # --------------------------------------------------------------------------- Styles setup
@@ -680,6 +955,8 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
     n = len(lines)
     pending_table_caption: str | None = None
     first_h1 = True
+    _EQ_COUNTER["ch"] = int(path.name[:2])
+    _EQ_COUNTER["n"] = 0
 
     while i < n:
         line = lines[i]
