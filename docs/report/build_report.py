@@ -617,7 +617,14 @@ def build_front_matter(doc: docx.Document, toc_entries: list[tuple[str, int, str
     sec_heading("ACKNOWLEDGEMENT")
     ack_lines = [l for l in sections[3].splitlines() if not l.startswith("#")]
     for block in "\n".join(ack_lines).strip().split("\n\n"):
-        add_body_paragraph(doc, block.strip())
+        if re.search(r"\(\d{2}[A-Z]{4}\d{4}\)", block):  # signature names: right-aligned, never justified
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            p.paragraph_format.space_before = Pt(24)
+            p.paragraph_format.line_spacing = 1.35
+            add_formatted_runs(p, block.strip(), base_size=12)
+        else:
+            add_body_paragraph(doc, block.strip())
 
     # --- 5. Abstract (16pt bold-italic heading, two 12pt blank lines after, 12pt italic justified) ---
     doc.add_page_break()
