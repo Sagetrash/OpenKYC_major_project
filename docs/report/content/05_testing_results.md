@@ -6,11 +6,26 @@ Testing covers four levels: (1) **Back-end unit and API tests** (`pytest` with F
 
 ## 5.2 Test Cases
 
-### 5.2.1 Automated Back-End Test Cases
+### 5.2.1 Manual End-to-End Test Cases
 
-Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** across three test files (Table 5.1).
+The six scenarios in Table 5.1 were run by hand in the browser against a local deployment, covering the happy path and the main error paths.
 
-**Table 5.1: Automated back-end test suite summary (41 tests passing)**
+**Table 5.1: Manual end-to-end test scenarios**
+
+| ID | Scenario | Expected behaviour | Outcome |
+|---|---|---|---|
+| E2E-01 | Happy-path 5-step flow | Trust score $\ge 75$, decision `approved`, transient PII wiped | Pass ($\approx 92.8$) |
+| E2E-02 | Missing face in selfie | Server returns `"no face detected"`; retry allowed | Pass |
+| E2E-03 | Voice clip $< 1$ s | Server rejects short clip; prompts re-recording | Pass |
+| E2E-04 | Typed answer in AI call | Typed text bypasses STT and is graded deterministically | Pass |
+| E2E-05 | Gemini 503 overload | `generate_with_fallback` retries fallback models transparently | Pass |
+| E2E-06 | Admin KeyGate & finalised 409 | Wrong key returns 401; finalised session rejects edits with 409 | Pass |
+
+### 5.2.2 Automated Back-End Test Cases
+
+Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** across three test files (Table 5.2).
+
+**Table 5.2: Automated back-end test suite summary (41 tests passing)**
 
 | Group | Test file | Count | What is verified | Status |
 |---|---|---|---|---|
@@ -23,19 +38,6 @@ Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** acro
 | Transcript priority & privacy | `test_call.py` | 7 | Priority `typed > server > browser`, unheard handling, zero leakage of secrets/utterances in responses or audit events | Pass |
 | Session lifecycle & PII wipe | `test_sessions_api.py` | 3 | Idempotent `/finalize`, `transient_*` columns set to `NULL`, single `session_finalized` event, 404s | Pass |
 | Admin API & UTC | `test_sessions_api.py` | 5 | Pagination/status filter, 401/200 `X-Admin-Key` gate, 7-day trend & averages, UTC-aware SQLite timestamps | Pass |
-
-### 5.2.2 Manual End-to-End Test Cases
-
-**Table 5.2: Manual end-to-end test scenarios**
-
-| ID | Scenario | Expected behaviour | Outcome |
-|---|---|---|---|
-| E2E-01 | Happy-path 5-step flow | Trust score $\ge 75$, decision `approved`, transient PII wiped | Pass ($\approx 92.8$) |
-| E2E-02 | Missing face in selfie | Server returns `"no face detected"`; retry allowed | Pass |
-| E2E-03 | Voice clip $< 1$ s | Server rejects short clip; prompts re-recording | Pass |
-| E2E-04 | Typed answer in AI call | Typed text bypasses STT and is graded deterministically | Pass |
-| E2E-05 | Gemini 503 overload | `generate_with_fallback` retries fallback models transparently | Pass |
-| E2E-06 | Admin KeyGate & finalised 409 | Wrong key returns 401; finalised session rejects edits with 409 | Pass |
 
 ## 5.3 Output Screenshots
 
@@ -55,9 +57,9 @@ Figures 5.1 to 5.11 show the application screens captured from a complete local 
 
 ## 5.4 Performance Analysis
 
-- **Automated verification:** All **41** back-end tests pass (`uv run pytest -q tests`); front-end `bun run build` (`tsc -b && vite build`) and `bun run lint` (`oxlint`) pass with **0 errors and 0 warnings**.
-- **Speech transcription latency:** On the CPU-only development laptop (Intel Core i5-1035G4), first load and warm-up of faster-whisper `base.en` (including weight download) takes **≈56 s** in the background `lifespan` thread; subsequent transcription takes **≈0.6–0.7 s per answer**.
-- **Sample E2E run & API resilience:** A verified end-to-end run achieved **OCR confidence 0.98** and an **approved** decision with a trust score of **≈92.8**. Free-tier Gemini HTTP 503 overloads were handled cleanly by `generate_with_fallback`.
+- **Automated verification:** All **41** back-end tests pass, and the front-end build and lint (`oxlint`) pass with **0 errors and 0 warnings**.
+- **Speech transcription latency:** On the CPU-only development laptop (Intel Core i5-1035G4), first load of faster-whisper `base.en` (including weight download) takes **≈56 s** in the background `lifespan` thread; transcription then takes **≈0.6–0.7 s per answer**.
+- **Sample E2E run & API resilience:** A verified end-to-end run achieved **OCR confidence 0.98** and an **approved** decision with a trust score of **≈92.8**. Free-tier Gemini 503 overloads were handled by `generate_with_fallback`.
 
 ### 5.4.1 Planned Biometric Error-Rate Evaluation
 

@@ -62,16 +62,16 @@ The browser VAD (`vad.ts`) computes RMS $r = \sqrt{\frac{1}{N}\sum x_n^2}$ over 
 
 ### 4.4.4 Calibration, Weighted Fusion & Hard Rules
 
-Face and voice similarities map to 0–100 via piecewise-linear knots $(x_0,0) \to (\tau,60) \to (x_2,100)$: face $(0.0, 0.30, 0.45)$ and voice $(0.30, 0.65, 0.85)$ (Figure 4.2):
+Face and voice similarities map to 0–100 via piecewise-linear knots $(x_0,0) \to (\tau,60) \to (x_2,100)$: face $(0.0, 0.30, 0.45)$ and voice $(0.30, 0.65, 0.85)$ (Figure 4.1):
 
 $$ g(x)=\begin{cases} 0 & x\le x_0\\[2pt] 60\,\dfrac{x-x_0}{\tau-x_0} & x_0<x\le\tau\\[6pt] 60+40\,\dfrac{x-\tau}{x_2-\tau} & \tau<x\le x_2\\[6pt] 100 & x>x_2 . \end{cases} $$
 
-![Figure 4.2: Piecewise-linear calibration of face and voice cosine similarity to a 0–100 score](figures/fig_calibration.png)
+![Figure 4.1: Piecewise-linear calibration of face and voice cosine similarity to a 0–100 score](figures/fig_calibration.png)
 
 Document and call sub-scores are $s_{doc} = \mathrm{clamp}(100(0.6c + 0.4f/5) - 15p)$ and $s_{call} = 0.7q + 0.3g_{voice}(\bar v)$ (or $q$ if no call audio). Completed vectors $k \in P$ are fused with weights $w_{doc}=0.20$, $w_{face}=0.30$, $w_{voice}=0.20$, $w_{call}=0.20$, $w_{live}=0.10$, renormalised over $P$:
 
 $$ S = \sum_{k\in P} \tilde w_k\, s_k, \qquad \tilde w_k = \frac{w_k}{\sum_{j\in P} w_j}. $$
 
-Bands assign $S \ge 75$ (*approved*), $50 \le S < 75$ (*manual review*), $S < 50$ (*rejected*). Hard rules override to *rejected* on expired document, face non-match, or failed liveness, and cap at *manual review* on missing required step, voice non-match, or $q < 50$ (Figure 4.1). Gemini calls retry 429/500/503/504 across fallback models (`gemini_client.py`).
+Bands assign $S \ge 75$ (*approved*), $50 \le S < 75$ (*manual review*), $S < 50$ (*rejected*). Hard rules override to *rejected* on expired document, face non-match, or failed liveness, and cap at *manual review* on missing required step, voice non-match, or $q < 50$ (Figure 4.2). Gemini calls retry 429/500/503/504 across fallback models (`gemini_client.py`).
 
-![Figure 4.1: Decision engine flow from signals to a decision](figures/fig_decision_flow.png)
+![Figure 4.2: Decision engine flow from signals to a decision](figures/fig_decision_flow.png)

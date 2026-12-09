@@ -38,6 +38,8 @@ Biometric verification systems are evaluated with error rates at a given decisio
 
 Table 2.1 compares the candidate technologies for each task in qualitative terms. The ratings are relative judgements derived from the literature and from the constraints of this project (CPU-only hosting, no payment, personal data kept local where possible); they are not measurements.
 
+The selection principle was to prefer, for every task, the smallest open model that runs acceptably on a CPU, and to accept a cloud dependency only where no comparable local option was available at zero cost. The only such dependency is the document reading step. The comparison also shows why the face-recognition choice is a compromise: ArcFace-class models would probably give better accuracy on difficult images, but the OpenCV zoo SFace model runs without any additional deep-learning framework, which keeps the container small and the cold start short.
+
 **Table 2.1: Qualitative comparison of candidate approaches**
 
 | Task | Approach | Accuracy | Cost | Privacy | Deployability on free CPU hosting | Used in OpenKYC |
@@ -56,8 +58,6 @@ Table 2.1 compares the candidate technologies for each task in qualitative terms
 | Document extraction | Layout-aware models [15] | High after fine-tuning | Free if self-hosted, but needs training data | Local | Moderate | No |
 | Document extraction | Multimodal LLM [16], [27] | High across layouts, no training | Free tier with quota | Image sent to the API provider | Excellent (no local model) | Yes |
 | Whole system | Commercial eKYC services | High, independently assessed | Per-verification fee | Data processed by vendor | Hosted | No |
-
-The selection principle was to prefer, for every task, the smallest open model that runs acceptably on a CPU, and to accept a cloud dependency only where no comparable local option was available at zero cost. The only such dependency is the document reading step. The comparison also shows why the face-recognition choice is a compromise: ArcFace-class models would probably give better accuracy on difficult images, but the OpenCV zoo SFace model runs without any additional deep-learning framework, which keeps the container small and the cold start short.
 
 ## 2.3 Feasibility Study
 

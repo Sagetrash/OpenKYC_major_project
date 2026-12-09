@@ -12,8 +12,8 @@
 | Figure 3.6 | Data flow diagram, Level 0 | `docs/report/figures/fig_dfd0.png` |
 | Figure 3.7 | Data flow diagram, Level 1 | `docs/report/figures/fig_dfd1.png` |
 | Figure 3.8 | Entity–relationship diagram | `docs/report/figures/fig_er.png` |
-| Figure 4.1 | Decision engine flow from signals to a decision | `docs/report/figures/fig_decision_flow.png` |
-| Figure 4.2 | Piecewise-linear calibration of face and voice cosine similarity to a 0–100 score | `docs/report/figures/fig_calibration.png` |
+| Figure 4.1 | Piecewise-linear calibration of face and voice cosine similarity to a 0–100 score | `docs/report/figures/fig_calibration.png` |
+| Figure 4.2 | Decision engine flow from signals to a decision | `docs/report/figures/fig_decision_flow.png` |
 | Figure 5.1 | Landing screen | `docs/report/screenshots/landing.png` (placeholder) |
 | Figure 5.2 | Document upload and OCR extraction result | `docs/report/screenshots/document.png` (placeholder) |
 | Figure 5.3 | Live selfie capture screen | `docs/report/screenshots/selfie.png` (placeholder) |
@@ -32,13 +32,13 @@
 |---|---|---|
 | Table 2.1 | Qualitative comparison of candidate approaches | Chapter 2 |
 | Table 2.2 | Zero-cost technology stack | Chapter 2 |
-| Table 3.1 | Table `verification_sessions` | Chapter 3 |
-| Table 3.2 | Table `audit_events` | Chapter 3 |
+| Table 3.1 | Table `audit_events` | Chapter 3 |
+| Table 3.2 | Table `verification_sessions` | Chapter 3 |
 | Table 3.3 | REST API endpoints | Chapter 3 |
 | Table 3.4 | Privacy and security measures | Chapter 3 |
 | Table 4.1 | Tools and technologies | Chapter 4 |
 | Table 4.2 | Hardware and software requirements | Chapter 4 |
-| Table 5.1 | Automated back-end test suite summary (41 tests passing) | Chapter 5 |
-| Table 5.2 | Manual end-to-end test scenarios | Chapter 5 |
+| Table 5.1 | Manual end-to-end test scenarios | Chapter 5 |
+| Table 5.2 | Automated back-end test suite summary (41 tests passing) | Chapter 5 |
 | Table 5.3 | Planned biometric error-rate evaluation on public datasets | Chapter 5 |
 | Table 6.1 | Achievements against project objectives | Chapter 6 |

@@ -66,9 +66,19 @@ Figure 3.8 shows the one-to-many relationship between **VerificationSession** (U
 
 ### 3.5.1 Tables
 
-Defined in `backend/src/backend/db/models.py` (Tables 3.1 and 3.2). `UTCDateTime` enforces timezone-aware UTC storage across SQLite and PostgreSQL.
+Defined in `backend/src/backend/db/models.py` (Table 3.1 for the audit log and Table 3.2 for the session record). `UTCDateTime` enforces timezone-aware UTC storage across SQLite and PostgreSQL.
 
-**Table 3.1: Schema of the `verification_sessions` table**
+**Table 3.1: Schema of the `audit_events` table**
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| `id` | INTEGER | PK; auto-increment | Event sequence ID |
+| `session_id` | VARCHAR(36) | FK → `verification_sessions.id` (`CASCADE`), indexed | Owning session |
+| `created_at` | UTCDateTime | Auto UTC | Event timestamp |
+| `event_type` | VARCHAR(48) | Not null | `session_created`, `document_processed`, `document_failed`, `face_verified`, `voice_verified`, `call_started`, `call_answer`, `call_completed`, `session_finalized` |
+| `detail` | JSON | Nullable | Non-identifying scores and counts only |
+
+**Table 3.2: Schema of the `verification_sessions` table**
 
 | Column | Type | Constraint / Lifecycle | Description |
 |---|---|---|---|
@@ -89,16 +99,6 @@ Defined in `backend/src/backend/db/models.py` (Tables 3.1 and 3.2). `UTCDateTime
 | `transient_identity` | JSON | **Wiped to NULL at finalize** | Name, DOB, doc number, expiry, country, type |
 | `transient_voice_embedding` | JSON | **Wiped to NULL at finalize** | 192-d enrolment speaker embedding |
 | `transient_call_state` | JSON | **Wiped to NULL at finalize** | Questions, expected answers, per-answer state |
-
-**Table 3.2: Schema of the `audit_events` table**
-
-| Column | Type | Constraint | Description |
-|---|---|---|---|
-| `id` | INTEGER | PK; auto-increment | Event sequence ID |
-| `session_id` | VARCHAR(36) | FK → `verification_sessions.id` (`CASCADE`), indexed | Owning session |
-| `created_at` | UTCDateTime | Auto UTC | Event timestamp |
-| `event_type` | VARCHAR(48) | Not null | `session_created`, `document_processed`, `document_failed`, `face_verified`, `voice_verified`, `call_started`, `call_answer`, `call_completed`, `session_finalized` |
-| `detail` | JSON | Nullable | Non-identifying scores and counts only |
 
 ### 3.5.2 The transient-PII design
 

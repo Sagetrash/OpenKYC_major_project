@@ -25,6 +25,7 @@ MUTED = RGBColor(0x55, 0x55, 0x55)
 
 MAX_FIG_W_IN = 4.6
 MAX_FIG_H_IN = 4.1
+FIG_W_OVERRIDE_IN = {"fig_sequence_document.png": 3.6, "fig_sequence_call.png": 3.6, "fig_decision_flow.png": 4.0}  # per-file width caps (inches) used to pull figures back onto the previous page
 
 
 # --------------------------------------------------------------------------- XML helpers
@@ -348,7 +349,7 @@ def add_figure_or_placeholder(doc: docx.Document, alt: str, rel_path: str) -> No
         with Image.open(cand) as im:
             w_px, h_px = im.size
         aspect = h_px / w_px
-        w_in = MAX_FIG_W_IN
+        w_in = min(MAX_FIG_W_IN, FIG_W_OVERRIDE_IN.get(cand.name, MAX_FIG_W_IN))
         h_in = w_in * aspect
         if h_in > MAX_FIG_H_IN:
             h_in = MAX_FIG_H_IN
@@ -388,7 +389,7 @@ def add_figure_or_placeholder(doc: docx.Document, alt: str, rel_path: str) -> No
     add_caption(doc, alt, space_before=4, space_after=10)
 
 
-def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None:
+def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]], tight: bool = False) -> None:
     """Render a 2-column grid of screenshots or placeholders."""
     rows_cnt = (len(imgs) + 1) // 2
     tbl = doc.add_table(rows=rows_cnt, cols=2)
@@ -409,7 +410,7 @@ def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None
         p.paragraph_format.space_after = Pt(2)
         p.paragraph_format.keep_with_next = True
         if cand.exists():
-            p.add_run().add_picture(str(cand), width=Inches(2.5))
+            p.add_run().add_picture(str(cand), width=Inches(2.3))
         else:
             set_cell_shading(cell, "F4F5F7")
             r = p.add_run(f"[Screenshot Placeholder]\n{clean_rel}")
@@ -427,7 +428,10 @@ def add_screenshot_grid(doc: docx.Document, imgs: list[tuple[str, str]]) -> None
         rc.font.size = Pt(9.0)
         rc.bold = True
     sp = doc.add_paragraph()
-    sp.paragraph_format.space_after = Pt(4)
+    sp.paragraph_format.space_after = Pt(0 if tight else 4)
+    if tight:
+        sp.paragraph_format.line_spacing = Pt(2)
+        sp.add_run().font.size = Pt(2)
 
 
 def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = None) -> None:
@@ -712,11 +716,11 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
 
         # Headings
         if stripped.startswith("# "):
-            if page_break_before and first_h1:
-                doc.add_page_break()
-            first_h1 = False
             title = stripped[2:].strip().upper()
             p = doc.add_heading(title, level=1)
+            if page_break_before and first_h1:
+                p.paragraph_format.page_break_before = True
+            first_h1 = False
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             i += 1
             continue
@@ -745,7 +749,9 @@ def render_markdown_file(doc: docx.Document, path: Path, page_break_before: bool
                 else:
                     break
             if len(imgs) > 1:
-                add_screenshot_grid(doc, imgs)
+                # one table per row so the grid can flow across pages instead of jumping whole
+                for k in range(0, len(imgs), 2):
+                    add_screenshot_grid(doc, imgs[k:k + 2], tight=k + 2 < len(imgs))
             else:
                 add_figure_or_placeholder(doc, imgs[0][0], imgs[0][1])
             i += 1
