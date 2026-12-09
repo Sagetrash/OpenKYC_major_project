@@ -1,7 +1,3 @@
-# MAJOR PROJECT REPORT
-
-on
-
 # OpenKYC: A Multi-Modal Biometric Identity Verification Platform with an AI-Driven Verification Call
 
 Submitted in partial fulfilment of the requirements for the award of the degree of
@@ -24,7 +20,7 @@ Mr. Abhinav Kumar
 
 Department of Computer Science and Engineering
 JECRC University, Jaipur
-Session: 2025–26
+Session: 2026–27
 
 ---
 
