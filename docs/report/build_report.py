@@ -119,9 +119,10 @@ def add_toc_entries(doc: docx.Document, entries: list[tuple[str, int, str]]) -> 
     for title, level, pg in entries:
         p = doc.add_paragraph()
         p.paragraph_format.left_indent = Inches(0.22 * (level - 1))
-        p.paragraph_format.space_before = Pt(1 if level == 1 else 0)
-        p.paragraph_format.space_after = Pt(0.5)
-        p.paragraph_format.line_spacing = 1.15
+        # Compact spacing so the whole table of contents fits on one page
+        p.paragraph_format.space_before = Pt(3 if level == 1 else 0)
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.line_spacing = 1.0
         p.paragraph_format.tab_stops.add_tab_stop(Inches(5.5), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT, docx.enum.text.WD_TAB_LEADER.DOTS)
         r1 = p.add_run(title)
         r1.font.name = BODY_FONT
