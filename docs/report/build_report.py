@@ -445,6 +445,43 @@ def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = N
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl)
     font_sz = 9.0 if ncols >= 4 else 9.5
+    # Size columns by content (short columns stay narrow, long text gets room) so tables stay compact
+    def _len(s: str) -> int:
+        return len(re.sub(r"[`*$\\]", "", s.strip()))
+    weights = []
+    for c in range(ncols):
+        col = [_len(r[c]) for r in rows if c < len(r)]
+        body = col[1:] or col
+        weights.append(max(col[0] * 0.8, sum(body) / len(body), max(body) * 0.35, 4))
+    total_in = 5.9
+
+    # Each column must fit its longest unbreakable word (code tokens are wider monospace)
+    def _min_width(c: int) -> float:
+        best = 0.0
+        for ri, r in enumerate(rows):
+            if c >= len(r):
+                continue
+            for code in re.findall(r"`([^`]+)`", r[c]):
+                best = max(best, max(len(t) for t in code.split()) * 0.078)
+            plain = re.sub(r"`[^`]+`", " ", r[c])
+            for t in re.sub(r"[*$\\]", "", plain).split():
+                best = max(best, len(t) * (0.08 if ri == 0 else 0.068))  # header is bold
+        return max(0.5, best + 0.16)
+
+    mins = [_min_width(c) for c in range(ncols)]
+    widths = [max(m, total_in * w / sum(weights)) for m, w in zip(mins, weights)]
+    for _ in range(5):  # shrink only the columns that have slack above their minimum
+        excess = sum(widths) - total_in
+        slack = [w - m for w, m in zip(widths, mins)]
+        if excess <= 0.01 or sum(slack) <= 0:
+            break
+        widths = [w - excess * s / sum(slack) for w, s in zip(widths, slack)]
+    tbl.autofit = False
+    for gc, w in zip(tbl._tbl.tblGrid.findall(qn("w:gridCol")), widths):
+        gc.set(qn("w:w"), str(int(w * 1440)))
+    for row in tbl.rows:
+        for c, w in enumerate(widths):
+            row.cells[c].width = Inches(w)
     for r_idx, row_vals in enumerate(rows):
         row = tbl.rows[r_idx]
         prevent_row_split(row)
@@ -459,6 +496,8 @@ def add_table(doc: docx.Document, rows: list[list[str]], caption: str | None = N
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.line_spacing = 1.05
             p.paragraph_format.space_after = Pt(0)
+            # Chain every row to the next so the whole table (with its caption) stays on one page
+            p.paragraph_format.keep_with_next = r_idx < len(rows) - 1
             add_formatted_runs(p, val.strip(), base_size=font_sz, base_bold=(r_idx == 0))
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)

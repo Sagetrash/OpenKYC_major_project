@@ -68,7 +68,7 @@ Figure 3.8 shows the one-to-many relationship between **VerificationSession** (U
 
 Defined in `backend/src/backend/db/models.py` (Tables 3.1 and 3.2). `UTCDateTime` enforces timezone-aware UTC storage across SQLite and PostgreSQL.
 
-**Table 3.1: Table `verification_sessions`**
+**Table 3.1: Schema of the `verification_sessions` table**
 
 | Column | Type | Constraint / Lifecycle | Description |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Defined in `backend/src/backend/db/models.py` (Tables 3.1 and 3.2). `UTCDateTime
 | `transient_voice_embedding` | JSON | **Wiped to NULL at finalize** | 192-d enrolment speaker embedding |
 | `transient_call_state` | JSON | **Wiped to NULL at finalize** | Questions, expected answers, per-answer state |
 
-**Table 3.2: Table `audit_events`**
+**Table 3.2: Schema of the `audit_events` table**
 
 | Column | Type | Constraint | Description |
 |---|---|---|---|

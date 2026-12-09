@@ -52,6 +52,8 @@ We chose, for each task, the smallest open model that runs acceptably on a CPU, 
 
 OpenKYC uses a three-tier HTTPS architecture (Fig. 1). The presentation tier is a React 19 single-page application [24] hosted on Vercel [25]. The application tier is a stateless FastAPI service [26] running in a Docker container on Hugging Face Spaces [27]. The data tier uses SQLAlchemy 2 [28] with SQLite in development and Neon PostgreSQL [29] in production.
 
+FIG: fig_architecture_simple.png | System architecture of OpenKYC. | col
+
 The presentation tier captures camera frames with getUserMedia and a canvas, records microphone audio with MediaRecorder, resamples it to 16 kHz mono WAV with OfflineAudioContext, runs an energy-based voice-activity detector, and speaks the call questions with the browser's speech synthesis. The application tier exposes thin routers under `/api/v1` that delegate to service modules. The YuNet, SFace and ECAPA-TDNN models run through OpenCV and ONNX Runtime [10], [30], are bundled with the container, and are loaded lazily. The faster-whisper model warms up in a background thread at start-up.
 
 The data tier holds two tables, `verification_sessions` and `audit_events`, in a one-to-many relation with cascading delete. Audit events store non-identifying scores and counts only. The Gemini API is the single external service. It is used for document OCR, question phrasing and free-text judging, and requests are retried across fallback models on HTTP 429, 500, 503 and 504.
@@ -63,8 +65,6 @@ Each session is identified by an unguessable UUID4 that acts as a capability. Ad
 ### A. Document reading
 
 The document image is sent to Gemini with a schema that is validated on return. The schema covers the identity fields, issuing country, expiry date and a confidence value. YuNet then locates faces on the same image, using a score threshold of 0.6 and non-maximum suppression at 0.3, and crops the highest-scoring face with 20% padding as the ID portrait. The pipeline records how many of five fields were found and whether the document has expired.
-
-FIG: ../report/figures/fig_architecture.png | Three-tier architecture and deployment of OpenKYC. | span
 
 ### B. Face verification
 

@@ -12,17 +12,17 @@ Running `uv run pytest -q tests` in `backend/` passes all **41 test cases** acro
 
 **Table 5.1: Automated back-end test suite summary (41 tests passing)**
 
-| Group | Test file & cases | Count | What is verified | Status |
+| Group | Test file | Count | What is verified | Status |
 |---|---|---|---|---|
-| Calibration knots | `test_decision.py` (`test_face_knots`, `test_voice_knots`, `test_document_and_call`) | 3 | Piecewise-linear clamping, 60-point pass knots ($0.30, 0.65$), doc portrait penalty ($-15$), call voice blend | Pass |
-| Weight fusion | `test_decision.py` (`test_full_approved`, `test_weight_renormalization_liveness_optional`, `test_missing_liveness_caps_when_required`) | 3 | Full 5-vector approval ($\ge 75$), weight renormalisation ($0.30/0.90$), `LIVENESS_REQUIRED` cap | Pass |
-| Hard rules & bands | `test_decision.py` (`test_expired_rejects`, `test_face_mismatch_rejects`, `test_liveness_fail_rejects`, `test_voice_mismatch_caps`, `test_low_call_caps`, `test_face_missing_caps_review`, `test_bands`, `test_all_missing_rejected`) | 8 | Reject overrides (expired, face, liveness), manual-review caps (voice, call $< 50$, missing step), band boundaries ($75/50$), empty session ($0$) | Pass |
-| Number normalisation | `test_call.py` (`test_normalize` × 6) | 6 | Spoken years/digits (`"nineteen ninety eight"` → `"1998"`, `"two thousand three"` → `"2003"`, `"twenty twenty four"` → `"2024"`) | Pass |
-| Deterministic grading | `test_call.py` (`test_grading_kinds`) | 1 | `year`, `last4`, `month`, `country` aliases/fuzzy match, `doctype` keywords, empty input | Pass |
-| Call flow & audio | `test_call.py` (`test_full_flow`, `test_unanswered_counts_incorrect_and_restart`, `test_audio_path`, `test_errors`, `test_fallback_fields`) | 5 | `start`→`answer`→`complete`, 16 kHz WAV speaker check, HTTP 400/404/409 errors, 3-question fallback | Pass |
-| Transcript priority & privacy | `test_call.py` (`test_typed_beats_audio_and_browser`, `test_server_transcript_beats_browser`, `test_empty_server_falls_back_to_browser` × 3, `test_nothing_at_all`, `test_no_leak_of_expected_or_heard`) | 7 | Priority `typed > server > browser`, unheard handling, zero leakage of secrets/utterances in responses or audit events | Pass |
-| Session lifecycle & PII wipe | `test_sessions_api.py` (`test_finalize_flow_and_idempotency`, `test_finalize_empty_rejected`, `test_404`) | 3 | Idempotent `/finalize`, `transient_*` columns set to `NULL`, single `session_finalized` event, 404s | Pass |
-| Admin API & UTC | `test_sessions_api.py` (`test_list_and_stats`, `test_admin_key_required_when_set`, `test_admin_open_when_key_unset`, `test_stats_extended_fields`, `test_timestamps_are_utc_aware_on_sqlite`) | 5 | Pagination/status filter, 401/200 `X-Admin-Key` gate, 7-day trend & averages, UTC-aware SQLite timestamps | Pass |
+| Calibration knots | `test_decision.py` | 3 | Piecewise-linear clamping, 60-point pass knots ($0.30, 0.65$), doc portrait penalty ($-15$), call voice blend | Pass |
+| Weight fusion | `test_decision.py` | 3 | Full 5-vector approval ($\ge 75$), weight renormalisation ($0.30/0.90$), `LIVENESS_REQUIRED` cap | Pass |
+| Hard rules & bands | `test_decision.py` | 8 | Reject overrides (expired, face, liveness), manual-review caps (voice, call $< 50$, missing step), band boundaries ($75/50$), empty session ($0$) | Pass |
+| Number normalisation | `test_call.py` | 6 | Spoken years/digits (`"nineteen ninety eight"` → `"1998"`, `"two thousand three"` → `"2003"`, `"twenty twenty four"` → `"2024"`) | Pass |
+| Deterministic grading | `test_call.py` | 1 | `year`, `last4`, `month`, `country` aliases/fuzzy match, `doctype` keywords, empty input | Pass |
+| Call flow & audio | `test_call.py` | 5 | `start`→`answer`→`complete`, 16 kHz WAV speaker check, HTTP 400/404/409 errors, 3-question fallback | Pass |
+| Transcript priority & privacy | `test_call.py` | 7 | Priority `typed > server > browser`, unheard handling, zero leakage of secrets/utterances in responses or audit events | Pass |
+| Session lifecycle & PII wipe | `test_sessions_api.py` | 3 | Idempotent `/finalize`, `transient_*` columns set to `NULL`, single `session_finalized` event, 404s | Pass |
+| Admin API & UTC | `test_sessions_api.py` | 5 | Pagination/status filter, 401/200 `X-Admin-Key` gate, 7-day trend & averages, UTC-aware SQLite timestamps | Pass |
 
 ### 5.2.2 Manual End-to-End Test Cases
 

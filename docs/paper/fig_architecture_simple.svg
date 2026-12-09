@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="560" viewBox="0 0 680 560" font-family="Times New Roman, Times, serif">
+<title>OpenKYC system architecture</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M10,0 L0,5 L10,10 z" fill="#222222"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#222222" stroke-width="1.5"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="white" stroke="#222222" stroke-width="1.3"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="10" y="10" width="410" height="96" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="215.0" y="36.4" font-size="23" text-anchor="middle" fill="#222222" font-weight="bold">Browser client</text>
+<text x="215.0" y="65.8" font-size="23" text-anchor="middle" fill="#222222">React app: camera, microphone,</text>
+<text x="215.0" y="95.3" font-size="23" text-anchor="middle" fill="#222222">5-step flow</text>
+<path d="M110.0,106.0 L110.0,160.0" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arr)"/>
+<text x="122.0" y="140.0" font-size="23" text-anchor="start" fill="#222222" font-style="italic">images, audio</text>
+<path d="M360.0,160.0 L360.0,106.0" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arr)"/>
+<text x="348.0" y="140.0" font-size="23" text-anchor="end" fill="#222222" font-style="italic">decision</text>
+<rect x="10" y="160" width="410" height="390" rx="3" fill="#F0F0F0" stroke="#000000" stroke-width="2"/>
+<text x="215.0" y="192.0" font-size="23" text-anchor="middle" fill="#222222" font-weight="bold">FastAPI back end</text>
+<text x="215.0" y="218.0" font-size="23" text-anchor="middle" fill="#222222">(Hugging Face Spaces)</text>
+<rect x="25" y="236" width="185" height="76" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="117.5" y="281.8" font-size="23" text-anchor="middle" fill="#222222">Document OCR</text>
+<rect x="220" y="236" width="185" height="76" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="312.5" y="267.1" font-size="23" text-anchor="middle" fill="#222222">Face match</text>
+<text x="312.5" y="296.5" font-size="23" text-anchor="middle" fill="#222222">(YuNet + SFace)</text>
+<rect x="25" y="326" width="185" height="76" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="117.5" y="357.1" font-size="23" text-anchor="middle" fill="#222222">Voice match</text>
+<text x="117.5" y="386.5" font-size="23" text-anchor="middle" fill="#222222">(ECAPA-TDNN)</text>
+<rect x="220" y="326" width="185" height="76" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="312.5" y="357.1" font-size="23" text-anchor="middle" fill="#222222">AI call</text>
+<text x="312.5" y="386.5" font-size="23" text-anchor="middle" fill="#222222">(Whisper STT)</text>
+<path d="M117.0,402.0 L117.0,426.0 L312.0,426.0" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M312.0,402.0 L312.0,426.0" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M215.0,426.0 L215.0,448.0" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arr)"/>
+<text x="228.0" y="440.0" font-size="23" text-anchor="start" fill="#222222" font-style="italic">scores</text>
+<rect x="25" y="452" width="380" height="76" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="215.0" y="497.8" font-size="23" text-anchor="middle" fill="#222222">Decision engine</text>
+<rect x="480" y="250" width="190" height="140" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="575.0" y="283.7" font-size="23" text-anchor="middle" fill="#222222" font-weight="bold">Gemini API</text>
+<text x="575.0" y="313.1" font-size="23" text-anchor="middle" fill="#222222">(external)</text>
+<text x="575.0" y="342.5" font-size="23" text-anchor="middle" fill="#222222">OCR and question</text>
+<text x="575.0" y="372.0" font-size="23" text-anchor="middle" fill="#222222">phrasing</text>
+<path d="M420.0,320.0 L480.0,320.0" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="480" y="430" width="190" height="120" rx="3" fill="white" stroke="#000000" stroke-width="2"/>
+<text x="575.0" y="453.7" font-size="23" text-anchor="middle" fill="#222222" font-weight="bold">Database</text>
+<text x="575.0" y="483.1" font-size="23" text-anchor="middle" fill="#222222">(Neon Postgres)</text>
+<text x="575.0" y="512.5" font-size="23" text-anchor="middle" fill="#222222">sessions,</text>
+<text x="575.0" y="542.0" font-size="23" text-anchor="middle" fill="#222222">audit log</text>
+<path d="M420.0,490.0 L480.0,490.0" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arr)"/>
+</svg>
