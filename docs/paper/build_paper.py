@@ -364,7 +364,7 @@ def title_block(doc, title):
     p = doc.add_paragraph()
     fmt(p, WD_ALIGN_PARAGRAPH.CENTER, before=0, after=8, line=1.0)
     set_font(p.add_run(title), 24)
-    authors = [("Ayush Sharma", None), ("Yash Sharma", None), ("Abhinav Kumar", "Assistant Professor")]
+    authors = [("Ayush Sharma", None), ("Yash Sharma", None), ("Abhinav Kumar", None)]
     t = doc.add_table(rows=1, cols=3)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
